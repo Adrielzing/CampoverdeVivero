@@ -1,0 +1,163 @@
+<div class="page">
+  @if (checkout.result(); as result) {
+    <section class="card mx-auto max-w-lg text-center" role="status">
+      <h1 class="text-3xl">Pedido {{ result.code }} guardado</h1>
+      @if (result.whatsAppUrl) {
+        <p class="my-4">
+          Falta un paso: envíanos el pedido por WhatsApp para coordinar pago y entrega.
+        </p>
+        <a
+          class="block rounded-pill bg-primary px-7 py-3 font-bold text-text-inverse hover:bg-primary-hover"
+          [href]="result.whatsAppUrl"
+          target="_blank"
+          rel="noopener"
+          (click)="openedWhatsApp()"
+          >Abrir WhatsApp</a
+        >
+      } @else {
+        <p class="my-4">Anota tu código. Contáctanos para coordinar pago y entrega.</p>
+      }
+      <p class="mt-4">
+        <a
+          class="font-semibold text-primary underline"
+          [routerLink]="['/pedido', result.trackingKey]"
+        >
+          Ver el estado de mi pedido
+        </a>
+      </p>
+    </section>
+  } @else if (cart.lines().length === 0) {
+    <h1 class="mb-4 text-3xl">Tu carrito</h1>
+    @for (notice of notices(); track notice) {
+      <p role="alert">{{ notice }}</p>
+    }
+    <p class="mb-3 text-text-muted">Todavía no tiene plantas.</p>
+    <a class="font-semibold text-primary underline" routerLink="/catalog">Ver plantas</a>
+  } @else {
+    <h1 class="mb-4 text-3xl">Tu carrito</h1>
+    @if (notices().length || checkout.changes().length) {
+      <ul class="card mb-4 border-accent bg-accent-soft" role="alert">
+        @for (notice of notices().length ? notices() : checkout.changes(); track notice) {
+          <li>{{ notice }}</li>
+        }
+      </ul>
+    }
+
+    <div class="grid items-start gap-6 lg:grid-cols-[3fr_2fr]">
+      <ul class="card divide-y divide-border p-0">
+        @for (line of cart.lines(); track line.variantId) {
+          <li class="flex gap-4 p-4">
+            <div class="size-24 shrink-0 overflow-hidden rounded-base">
+              @if (line.imageUrl) {
+                <img
+                  class="size-full object-cover"
+                  width="96"
+                  height="96"
+                  alt=""
+                  [src]="line.imageUrl"
+                />
+              } @else {
+                <app-plant-placeholder />
+              }
+            </div>
+            <div class="min-w-0 grow">
+              <a
+                class="block font-serif text-lg break-words"
+                [routerLink]="['/catalog', line.productSlug]"
+              >
+                {{ line.productName }}
+              </a>
+              <span class="block text-xs font-bold text-accent-hover">{{ line.variantLabel }}</span>
+              <div class="qty mt-2">
+                <button
+                  type="button"
+                  [attr.aria-label]="'Menos ' + line.productName"
+                  [disabled]="line.quantity <= 1"
+                  (click)="cart.setQuantity(line.variantId, line.quantity - 1)"
+                >
+                  −
+                </button>
+                <output>{{ line.quantity }}</output>
+                <button
+                  type="button"
+                  [attr.aria-label]="'Más ' + line.productName"
+                  [disabled]="line.quantity >= line.stock"
+                  (click)="cart.setQuantity(line.variantId, line.quantity + 1)"
+                >
+                  +
+                </button>
+              </div>
+            </div>
+            <div class="flex shrink-0 flex-col items-end justify-between">
+              <strong class="tabular-nums">{{ line.price * line.quantity | currency }}</strong>
+              <button
+                type="button"
+                class="min-h-11 font-semibold text-error"
+                (click)="cart.remove(line.variantId)"
+              >
+                Quitar
+              </button>
+            </div>
+          </li>
+        }
+      </ul>
+
+      <form class="card flex flex-col gap-3" [formGroup]="form" (ngSubmit)="send()">
+        <h2 class="text-xl">Resumen</h2>
+        <p class="flex justify-between">
+          <span>Subtotal</span
+          ><strong class="tabular-nums">{{ cart.subtotal() | currency }}</strong>
+        </p>
+        <p class="flex justify-between gap-3 text-text-muted">
+          <span>Envío</span><span class="text-right">Se confirma por WhatsApp</span>
+        </p>
+        <label class="field">
+          Tu nombre
+          <input
+            class="input"
+            type="text"
+            name="name"
+            autocomplete="name"
+            maxlength="80"
+            placeholder="María…"
+            formControlName="customerName"
+          />
+          @if (invalid()?.field === 'customerName') {
+            <span class="field-error" role="alert">{{ invalid()!.message }}</span>
+          }
+        </label>
+        <label class="field">
+          Entrega
+          <select class="input" name="delivery" formControlName="delivery">
+            <option value="Delivery">A domicilio</option>
+            <option value="Pickup">Retiro en el vivero</option>
+          </select>
+        </label>
+        @if (form.controls.delivery.value === 'Delivery') {
+          <label class="field">
+            Sector
+            <input
+              class="input"
+              type="text"
+              name="sector"
+              autocomplete="address-level3"
+              maxlength="120"
+              placeholder="Barrio o ciudadela…"
+              formControlName="sector"
+            />
+            @if (invalid()?.field === 'sector') {
+              <span class="field-error" role="alert">{{ invalid()!.message }}</span>
+            }
+          </label>
+        }
+        <p class="field-error" role="alert">{{ checkout.error() }}</p>
+        <app-button class="[&>button]:w-full" type="submit" [disabled]="checkout.sending()">
+          {{ checkout.sending() ? 'Enviando…' : 'Enviar pedido' }}
+        </app-button>
+        <p class="text-sm text-text-muted">
+          Después se abre WhatsApp con tu pedido escrito. No pagas nada en esta página.
+        </p>
+      </form>
+    </div>
+  }
+</div>

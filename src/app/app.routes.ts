@@ -32,6 +32,14 @@ export const routes: Routes = [
         loadChildren: () => import('./features/auth/auth.routes').then((m) => m.AUTH_ROUTES),
       },
       {
+        path: 'cart',
+        loadChildren: () => import('./features/checkout').then((m) => m.CHECKOUT_ROUTES),
+      },
+      {
+        path: '',
+        loadChildren: () => import('./features/orders').then((m) => m.ORDERS_ROUTES),
+      },
+      {
         path: 'catalog',
         loadChildren: () =>
           import('./features/catalog/catalog.routes').then((m) => m.CATALOG_ROUTES),

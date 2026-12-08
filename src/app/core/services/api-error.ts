@@ -24,3 +24,16 @@ export function toApiError(error: unknown): ApiError {
         : 'No pudimos completar la operación. Inténtalo de nuevo.',
   };
 }
+
+/**
+ * ¿El servidor ya decidió? Si no (sin respuesta, 5xx, sesión vencida, límite o petición en curso),
+ * hay que reintentar con la misma clave de idempotencia para no duplicar.
+ */
+export function isFinalFailure({ status, code }: ApiError): boolean {
+  return (
+    status >= 400 &&
+    status < 500 &&
+    ![401, 408, 429].includes(status) &&
+    code !== 'Idempotency.InProgress'
+  );
+}

@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { API_BASE_URL } from '@core/config/api-config.token';
 import { SKIP_ERROR_NOTIFICATION } from '@core/interceptors/error.interceptor';
 import { withIdempotencyKey } from '@core/interceptors/idempotency.interceptor';
-import { toApiError } from '@core/services/api-error';
+import { isFinalFailure, toApiError } from '@core/services/api-error';
 import { IdempotencyKeys } from '@core/services/idempotency-keys.service';
 import { NotificationService } from '@core/services/notification.service';
 import { AdminCatalogApi } from './admin-catalog.api';
@@ -241,9 +241,9 @@ export class AdminCatalogStore {
         done(value);
       },
       error: (failure: unknown) => {
-        const { status, code, message } = toApiError(failure);
-        const final = status >= 400 && status < 500 && ![401, 408, 429].includes(status);
-        if (final && code !== 'Idempotency.InProgress') this.keys.release(intent);
+        const error = toApiError(failure);
+        const { code, message } = error;
+        if (isFinalFailure(error)) this.keys.release(intent);
         this.saving.set(false);
         this.error.set({ form, field: (code && ERROR_FIELDS[code]) || null, message });
       },
