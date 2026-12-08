@@ -1,16 +1,38 @@
+import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
-import { CATALOG_MANAGERS, ROLES } from '@core/constants/roles';
+import { CATALOG_MANAGERS, ORDER_MANAGERS, ROLES, STAFF_ROLES } from '@core/constants/roles';
 import { roleGuard } from '@core/guards/role.guard';
 import { MainLayout } from '@core/layout/main-layout';
+import { AuthService } from '@core/services/auth.service';
 
 export const routes: Routes = [
   {
     path: 'admin',
-    canActivate: [roleGuard(...CATALOG_MANAGERS)],
+    canActivate: [roleGuard(...STAFF_ROLES)],
     loadComponent: () =>
       import('./core/layout/admin-layout/admin-layout').then((m) => m.AdminLayout),
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'products' },
+      {
+        path: '',
+        pathMatch: 'full',
+        redirectTo: () =>
+          inject(AuthService).hasAnyRole(CATALOG_MANAGERS) ? 'products' : 'orders',
+      },
+      {
+        path: 'orders',
+        canActivate: [roleGuard(...ORDER_MANAGERS)],
+        loadChildren: () => import('./features/admin-orders').then((m) => m.ORDER_ROUTES),
+      },
+      {
+        path: 'sales',
+        canActivate: [roleGuard(...ORDER_MANAGERS)],
+        loadChildren: () => import('./features/admin-orders').then((m) => m.SALE_ROUTES),
+      },
+      {
+        path: 'settings',
+        canActivate: [roleGuard(ROLES.admin)],
+        loadChildren: () => import('./features/admin-orders').then((m) => m.SETTINGS_ROUTES),
+      },
       {
         path: 'users',
         canActivate: [roleGuard(ROLES.admin)],
@@ -18,6 +40,7 @@ export const routes: Routes = [
       },
       {
         path: '',
+        canActivate: [roleGuard(...CATALOG_MANAGERS)],
         loadChildren: () => import('./features/admin-catalog').then((m) => m.ADMIN_CATALOG_ROUTES),
       },
     ],

@@ -17,8 +17,10 @@ export const ROLE_LABELS: Record<AppRole, string> = {
 };
 
 export const CATALOG_MANAGERS: AppRole[] = [ROLES.admin, ROLES.catalogEditor];
+export const ORDER_MANAGERS: AppRole[] = [ROLES.admin, ROLES.sales];
 
 /** Primera pantalla del personal al entrar. */
 export function homeFor(roles: readonly AppRole[]): string {
-  return roles.some((role) => CATALOG_MANAGERS.includes(role)) ? '/admin' : '/';
+  if (roles.some((role) => CATALOG_MANAGERS.includes(role))) return '/admin';
+  return roles.some((role) => ORDER_MANAGERS.includes(role)) ? '/admin/orders' : '/';
 }

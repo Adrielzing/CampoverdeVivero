@@ -1,0 +1,92 @@
+<a routerLink="/admin/orders" class="font-semibold text-text-muted hover:text-primary">← Pedidos</a>
+<p class="field-error my-3" role="alert">{{ store.error() }}</p>
+
+@if (order(); as order) {
+  <h1 class="text-3xl">{{ order.code }} · {{ labels[order.status] }}</h1>
+  <p class="mb-4 text-text-muted break-words">
+    {{ order.customerName }} · {{ delivery[order.delivery] }}
+    @if (order.sector) {
+      · {{ order.sector }}
+    }
+    · {{ order.source === 'InStore' ? 'Venta en el local' : 'Pedido web' }}
+  </p>
+
+  <div class="mb-6 flex flex-wrap gap-3">
+    @if (next(); as step) {
+      <app-button [disabled]="store.saving()" (pressed)="act(step.action)">{{
+        step.label
+      }}</app-button>
+      <app-button variant="outline" [disabled]="store.saving()" (pressed)="act('cancel')">
+        Cancelar pedido
+      </app-button>
+    }
+    <app-button variant="outline" (pressed)="copyLink()">Copiar enlace de seguimiento</app-button>
+  </div>
+
+  <div class="grid items-start gap-6 lg:grid-cols-2">
+    <section class="card">
+      <ul class="divide-y divide-border">
+        @for (item of order.items; track item.productName + item.variantLabel) {
+          <li class="flex justify-between gap-3 py-2">
+            <span>{{ item.quantity }} × {{ item.productName }} ({{ item.variantLabel }})</span>
+            <span class="tabular-nums">{{ item.unitPrice * item.quantity | currency }}</span>
+          </li>
+        }
+      </ul>
+      <p class="mt-3 flex justify-between">
+        <span>Subtotal</span><span class="tabular-nums">{{ order.subtotal | currency }}</span>
+      </p>
+      <p class="flex justify-between text-lg font-bold">
+        <span>Total</span><span class="tabular-nums">{{ order.total | currency }}</span>
+      </p>
+    </section>
+
+    <section class="flex flex-col gap-6">
+      @if (open()) {
+        <form
+          class="card flex flex-col gap-3"
+          (submit)="$event.preventDefault(); save(phone.value, shipping.value)"
+        >
+          <label class="field">
+            Teléfono del cliente
+            <input
+              #phone
+              class="input"
+              type="tel"
+              name="phone"
+              autocomplete="off"
+              maxlength="20"
+              [value]="order.phone ?? ''"
+            />
+          </label>
+          <label class="field">
+            Costo de envío
+            <input
+              #shipping
+              class="input"
+              type="text"
+              inputmode="decimal"
+              name="shipping"
+              autocomplete="off"
+              [value]="order.shippingCost ?? ''"
+            />
+          </label>
+          <app-button type="submit" [disabled]="store.saving()">Guardar datos</app-button>
+        </form>
+      }
+      <div class="card">
+        <h2 class="mb-2 text-xl">Historial</h2>
+        <ol class="text-sm">
+          @for (step of order.history; track step.at) {
+            <li>
+              {{ step.at | date: 'dd/MM/yy HH:mm' }} · {{ labels[step.status] }} ·
+              {{ step.userName ?? 'Cliente' }}
+            </li>
+          }
+        </ol>
+      </div>
+    </section>
+  </div>
+} @else if (!store.error()) {
+  <p aria-live="polite">Cargando…</p>
+}

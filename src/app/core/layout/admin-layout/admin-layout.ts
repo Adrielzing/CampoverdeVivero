@@ -1,8 +1,17 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Logo } from '@shared/ui/logo';
-import { ROLES } from '../../constants/roles';
+import { CATALOG_MANAGERS, ORDER_MANAGERS, ROLES } from '../../constants/roles';
 import { AuthService } from '../../services/auth.service';
+
+const LINKS = [
+  { path: '/admin/orders', label: 'Pedidos', roles: ORDER_MANAGERS },
+  { path: '/admin/sales', label: 'Venta en local', roles: ORDER_MANAGERS },
+  { path: '/admin/products', label: 'Plantas', roles: CATALOG_MANAGERS },
+  { path: '/admin/categories', label: 'Categorías', roles: CATALOG_MANAGERS },
+  { path: '/admin/users', label: 'Usuarios', roles: [ROLES.admin] },
+  { path: '/admin/settings', label: 'Tienda', roles: [ROLES.admin] },
+];
 
 @Component({
   selector: 'app-admin-layout',
@@ -16,13 +25,8 @@ export class AdminLayout {
   private readonly router = inject(Router);
 
   protected readonly links = computed(() => {
-    const links = [
-      { path: '/admin/products', label: 'Plantas' },
-      { path: '/admin/categories', label: 'Categorías' },
-    ];
-    return this.auth.user()?.roles.includes(ROLES.admin)
-      ? [...links, { path: '/admin/users', label: 'Usuarios' }]
-      : links;
+    const roles = this.auth.user()?.roles ?? [];
+    return LINKS.filter((link) => link.roles.some((role) => roles.includes(role)));
   });
 
   protected logout(): void {
