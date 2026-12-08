@@ -11,7 +11,7 @@ const VARIANTS: Record<ButtonVariant, string> = {
 @Component({
   selector: 'app-button',
   template: `
-    <button type="button" [class]="classes()" [disabled]="disabled()" (click)="pressed.emit()">
+    <button [type]="type()" [class]="classes()" [disabled]="disabled()" (click)="pressed.emit()">
       <ng-content />
     </button>
   `,
@@ -19,12 +19,13 @@ const VARIANTS: Record<ButtonVariant, string> = {
 })
 export class Button {
   readonly variant = input<ButtonVariant>('primary');
+  readonly type = input<'button' | 'submit'>('button');
   readonly disabled = input(false);
   readonly pressed = output<void>();
 
   protected readonly classes = computed(
     () =>
-      'rounded-pill border px-6 py-2.5 text-sm font-semibold transition-colors duration-300 ease-out disabled:opacity-50 ' +
+      'min-h-11 rounded-pill border px-6 py-2.5 text-sm font-semibold transition-colors duration-300 ease-out disabled:opacity-50 ' +
       VARIANTS[this.variant()],
   );
 }
