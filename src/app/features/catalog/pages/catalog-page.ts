@@ -1,23 +1,56 @@
-import { Component, inject, OnInit } from '@angular/core';
-import { NotificationService } from '@core/services/notification.service';
-import { Product } from '../data-access/catalog.models';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  untracked,
+} from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
+import { Button } from '@shared/ui/button';
+import { PAGE_SIZE } from '../data-access/catalog.api';
 import { CatalogStore } from '../data-access/catalog.store';
 import { ProductCard } from '../ui/product-card/product-card';
 
 @Component({
   selector: 'app-catalog-page',
-  imports: [ProductCard],
+  imports: [RouterLink, Button, ProductCard],
   templateUrl: './catalog-page.html',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class CatalogPage implements OnInit {
+export class CatalogPage {
   protected readonly store = inject(CatalogStore);
-  private readonly notifications = inject(NotificationService);
+  private readonly router = inject(Router);
 
-  ngOnInit(): void {
-    this.store.load();
+  // Vienen de la URL: se pueden compartir y funciona el botón «atrás».
+  readonly q = input<string>();
+  readonly category = input<string>();
+  readonly page = input<string>();
+
+  protected readonly filtering = computed(() => !!(this.q() || this.category() || this.page()));
+  protected readonly current = computed(() => Math.max(1, Number(this.page()) || 1));
+  protected readonly pages = computed(() => Math.ceil(this.store.total() / PAGE_SIZE));
+
+  constructor() {
+    this.store.loadCategories();
+    effect(() => {
+      this.q();
+      this.category();
+      this.page();
+      untracked(() => this.load());
+    });
   }
 
-  onSelected(product: Product): void {
-    this.notifications.show(`${product.name}: ${product.stock} disponibles.`);
+  protected load(): void {
+    this.store.loadProducts({
+      search: this.q() ?? '',
+      category: this.category() ?? '',
+      page: this.current(),
+    });
+  }
+
+  protected go(page: number): void {
+    this.router.navigate(['/catalog'], { queryParams: { page }, queryParamsHandling: 'merge' });
   }
 }

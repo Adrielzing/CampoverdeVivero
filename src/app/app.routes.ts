@@ -33,7 +33,6 @@ export const routes: Routes = [
       },
       {
         path: 'catalog',
-        title: 'Catálogo | Campoverde',
         loadChildren: () =>
           import('./features/catalog/catalog.routes').then((m) => m.CATALOG_ROUTES),
       },

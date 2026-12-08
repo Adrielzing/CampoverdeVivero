@@ -10,7 +10,7 @@ import { Button } from '@shared/ui/button';
   selector: 'app-login-page',
   imports: [ReactiveFormsModule, Button],
   template: `
-    <section class="mx-auto max-w-sm">
+    <section class="mx-auto max-w-sm px-6 py-10">
       <h1 class="mb-6 text-3xl">Ingreso del personal</h1>
       <form class="card flex flex-col gap-4" [formGroup]="form" (ngSubmit)="submit()">
         <label class="field">

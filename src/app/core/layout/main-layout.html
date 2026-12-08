@@ -1,11 +1,55 @@
-<header class="border-b border-border bg-bg-elevated">
-  <nav class="mx-auto flex max-w-page items-center justify-between px-6 py-3">
-    <a routerLink="/"><app-logo class="h-14" /></a>
-    <a routerLink="/catalog" class="text-sm font-semibold text-text-muted hover:text-primary">
-      Catálogo
-    </a>
-  </nav>
+<a href="#contenido" class="sr-only focus:not-sr-only focus:p-3">Saltar al contenido</a>
+<header class="border-b border-border bg-bg-elevated print:hidden">
+  <div class="mx-auto flex max-w-page flex-wrap items-center gap-x-6 gap-y-3 px-6 py-3">
+    <a routerLink="/" aria-label="Inicio"><app-logo class="h-12" /></a>
+    <form
+      class="order-last w-full sm:order-none sm:w-auto sm:max-w-md sm:grow"
+      role="search"
+      (submit)="$event.preventDefault(); search(term.value)"
+    >
+      <input
+        #term
+        class="input rounded-pill"
+        type="search"
+        name="q"
+        autocomplete="off"
+        placeholder="Buscar plantas…"
+        aria-label="Buscar plantas"
+      />
+    </form>
+    <nav
+      class="ml-auto flex items-center gap-4 text-sm font-semibold text-text-muted"
+      aria-label="Tienda"
+    >
+      <a routerLink="/catalog" routerLinkActive="text-primary" class="hover:text-primary"
+        >Plantas</a
+      >
+      <a routerLink="/mis-pedidos" routerLinkActive="text-primary" class="hover:text-primary"
+        >Mis pedidos</a
+      >
+      <a
+        routerLink="/cart"
+        class="rounded-pill bg-primary px-4 py-2.5 text-text-inverse hover:bg-primary-hover"
+      >
+        Carrito
+        <span class="ml-1 rounded-pill bg-logo-inverse-sun px-2 text-text tabular-nums">{{
+          cart.count()
+        }}</span>
+      </a>
+    </nav>
+  </div>
 </header>
-<main class="mx-auto max-w-page px-6 py-10">
+<main id="contenido" class="grow">
   <router-outlet />
 </main>
+<footer class="border-t border-border bg-bg-elevated text-sm text-text-muted print:hidden">
+  <div class="mx-auto flex max-w-page flex-wrap justify-between gap-2 px-6 py-6">
+    <strong class="text-text">Vivero Campoverde</strong>
+    @if (store.info()?.address; as address) {
+      <span>{{ address }}</span>
+    }
+    @if (store.info()?.openingHours; as hours) {
+      <span>{{ hours }}</span>
+    }
+  </div>
+</footer>

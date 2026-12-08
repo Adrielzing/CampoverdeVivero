@@ -10,7 +10,7 @@ import { Button } from '@shared/ui/button';
   selector: 'app-change-password-page',
   imports: [ReactiveFormsModule, Button],
   template: `
-    <section class="mx-auto max-w-sm">
+    <section class="mx-auto max-w-sm px-6 py-10">
       <h1 class="mb-2 text-3xl">Cambiar contraseña</h1>
       @if (forced()) {
         <p class="mb-6 text-text-muted">Reemplaza tu contraseña temporal para continuar.</p>

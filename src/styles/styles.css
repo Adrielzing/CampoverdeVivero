@@ -50,3 +50,29 @@
     @apply rounded-base border border-border bg-bg-elevated p-5;
   }
 }
+
+@layer components {
+  .page {
+    @apply mx-auto w-full max-w-page px-6 py-8;
+  }
+
+  .chip {
+    @apply rounded-pill border border-border-strong px-4 py-2 text-sm font-semibold hover:border-primary;
+  }
+
+  .chip-on {
+    @apply border-primary-strong bg-primary-strong text-text-inverse;
+  }
+
+  .qty {
+    @apply inline-flex items-center gap-1 rounded-pill border border-border-strong bg-bg-elevated px-1;
+  }
+
+  .qty button {
+    @apply min-h-11 min-w-11 text-lg font-bold disabled:opacity-30;
+  }
+
+  .qty output {
+    @apply min-w-8 text-center font-bold tabular-nums;
+  }
+}
