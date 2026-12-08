@@ -1,0 +1,20 @@
+<div class="scene" role="img" aria-label="Un metro cuadrado de césped, de un metro por lado">
+  <div class="block">
+    <div class="face top">
+      @for (blade of blades; track $index) {
+        <span
+          class="blade"
+          [class]="'tone-' + blade.tone"
+          [style.left.%]="blade.x"
+          [style.top.%]="blade.y"
+          [style.height.px]="blade.height"
+          [style.--lean.deg]="blade.lean"
+        ></span>
+      }
+    </div>
+    <div class="face front"></div>
+    <div class="face side"></div>
+    <span class="measure measure-front">1 m</span>
+    <span class="measure measure-side">1 m</span>
+  </div>
+</div>

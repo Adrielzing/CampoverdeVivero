@@ -55,6 +55,10 @@ export const routes: Routes = [
         loadChildren: () => import('./features/auth/auth.routes').then((m) => m.AUTH_ROUTES),
       },
       {
+        path: 'cesped',
+        loadChildren: () => import('./features/lawn').then((m) => m.LAWN_ROUTES),
+      },
+      {
         path: 'cart',
         loadChildren: () => import('./features/checkout').then((m) => m.CHECKOUT_ROUTES),
       },

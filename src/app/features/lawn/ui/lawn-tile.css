@@ -1,0 +1,107 @@
+:host {
+  display: block;
+}
+.scene {
+  --size: min(62vw, 300px);
+  --depth: 44px;
+  display: grid;
+  place-items: center;
+  height: calc(var(--size) * 1.15);
+}
+.block {
+  position: relative;
+  width: var(--size);
+  height: var(--size);
+  transform-style: preserve-3d;
+  transform: rotateX(55deg) rotateZ(45deg);
+  animation: unfold 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.face {
+  position: absolute;
+}
+.top {
+  inset: 0;
+  transform-style: preserve-3d;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 9px, rgb(255 255 255 / 7%) 9px 11px),
+    repeating-linear-gradient(0deg, transparent 0 13px, rgb(0 0 0 / 9%) 13px 15px),
+    var(--forest-500);
+}
+.front,
+.side {
+  background: linear-gradient(
+    var(--forest-700) 0 14%,
+    var(--sand-700) 14% 55%,
+    var(--sand-800) 55%
+  );
+}
+.front {
+  top: 100%;
+  left: 0;
+  width: 100%;
+  height: var(--depth);
+  transform-origin: top;
+  transform: rotateX(-90deg);
+}
+.side {
+  top: 0;
+  left: 100%;
+  width: var(--depth);
+  height: 100%;
+  transform-origin: left;
+  transform: rotateY(90deg);
+  background: linear-gradient(
+    90deg,
+    var(--forest-800) 0 14%,
+    var(--sand-800) 14% 55%,
+    var(--sand-900) 55%
+  );
+}
+.blade {
+  position: absolute;
+  width: 7px;
+  margin: 0 0 0 -3.5px;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  transform-origin: bottom;
+  /* Sube la hoja hasta su punto y la pone de pie, mirando al frente. */
+  translate: 0 -100%;
+  transform: rotateZ(-45deg) rotateX(-90deg) rotateZ(var(--lean));
+}
+.tone-0 {
+  background: var(--forest-300);
+}
+.tone-1 {
+  background: var(--forest-400);
+}
+.tone-2 {
+  background: var(--forest-600);
+}
+.tone-3 {
+  background: var(--forest-500);
+}
+.measure {
+  position: absolute;
+  font-weight: 700;
+  font-size: 1.125rem;
+  white-space: nowrap;
+}
+.measure-front {
+  left: 50%;
+  top: calc(100% + 18px);
+  transform: translateX(-50%) translateZ(calc(var(--depth) * -1));
+}
+.measure-side {
+  top: 50%;
+  left: calc(100% + 18px);
+  transform: translateY(-50%) translateZ(calc(var(--depth) * -1)) rotate(-90deg);
+}
+@keyframes unfold {
+  from {
+    transform: rotateX(0deg) rotateZ(0deg) scale(0.4);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .block {
+    animation: none;
+  }
+}

@@ -1,0 +1,111 @@
+:host {
+  display: block;
+}
+.scene {
+  --board: min(62vw, 420px);
+  /* Espacio libre arriba para los avisos. */
+  --head: 5rem;
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding-top: var(--head);
+  /* La diagonal del tablero girado, aplastada por la inclinación. */
+  height: calc(var(--board) * 0.92 + var(--head));
+}
+.ground {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--cells), 1fr);
+  grid-template-rows: repeat(var(--cells), 1fr);
+  gap: 2px;
+  width: var(--board);
+  height: var(--board);
+  transform: rotateX(55deg) rotateZ(45deg);
+}
+.tile {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: var(--sand-300);
+  cursor: pointer;
+}
+.tile:hover {
+  background: var(--sand-400);
+}
+.tile:focus-visible {
+  outline: 3px solid var(--wheat-500);
+  z-index: 2;
+}
+.tile[aria-pressed='true']:not(.bare),
+.tile.filled {
+  position: relative;
+  z-index: 1;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 4px, rgb(255 255 255 / 14%) 4px 6px),
+    repeating-linear-gradient(0deg, transparent 0 5px, rgb(0 0 0 / 14%) 5px 7px), var(--forest-500);
+  /* Canto de tierra: la sombra hacia abajo y derecha se ve como grosor. */
+  box-shadow:
+    1px 1px 0 var(--sand-700),
+    2px 2px 0 var(--sand-700),
+    3px 3px 0 var(--sand-800),
+    4px 4px 0 var(--sand-800),
+    5px 5px 0 var(--sand-800);
+  translate: -3px -3px;
+}
+.oval {
+  position: absolute;
+  z-index: 3;
+  border-radius: 50%;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 4px, rgb(255 255 255 / 14%) 4px 6px),
+    var(--forest-500);
+  box-shadow: 4px 4px 0 var(--sand-800);
+}
+.oval.water {
+  background: radial-gradient(circle at 35% 35%, #bfe6ef, #4a9fb8 70%, #357e96);
+  box-shadow: 0 0 0 3px var(--sand-50);
+}
+.tip {
+  position: absolute;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  width: max-content;
+  max-width: 12rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.75rem;
+  background: var(--forest-800);
+  color: var(--sand-100);
+  font-size: 0.8125rem;
+  translate: -50% -100%;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 22%);
+}
+.tip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-left: -6px;
+  border: 6px solid transparent;
+  border-top-color: var(--forest-800);
+}
+.tip p {
+  padding-right: 1.25rem;
+}
+.close {
+  position: absolute;
+  top: 0.125rem;
+  right: 0.25rem;
+  width: 1.5rem;
+  height: 1.5rem;
+  font-size: 1.125rem;
+}
+.action {
+  padding: 0.375rem 0.75rem;
+  border-radius: 999px;
+  background: var(--sand-100);
+  color: var(--forest-800);
+  font-weight: 700;
+}

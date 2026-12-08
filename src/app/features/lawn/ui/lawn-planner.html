@@ -1,0 +1,118 @@
+<section aria-labelledby="planificador">
+  <h2 id="planificador" class="mb-2 text-2xl">Arma tu espacio</h2>
+  <p class="mx-auto mb-4 max-w-md text-text-muted">
+    Cada cuadro es 1 m². Toca los cuadros donde va el césped; puedes armar varios pedazos. Con el
+    ratón también puedes arrastrar. Si dejas un hueco o armas un rectángulo, te sugerimos qué hacer.
+  </p>
+
+  <div class="flex flex-wrap items-center justify-center gap-2 text-sm font-semibold">
+    <span class="text-text-muted">Terreno (metros):</span>
+    @for (option of sizes; track option) {
+      <button
+        type="button"
+        class="rounded-pill border border-border-strong px-4 py-2"
+        [class.bg-primary-soft]="size() === option"
+        [attr.aria-pressed]="size() === option"
+        (click)="size.set(option)"
+      >
+        {{ option }} × {{ option }}
+      </button>
+    }
+  </div>
+
+  <div class="scene">
+    <div class="ground" [style.--cells]="size()">
+      @for (tile of tiles(); track tile.key) {
+        <button
+          type="button"
+          class="tile"
+          [attr.aria-label]="'Fila ' + tile.row + ', columna ' + tile.column"
+          [attr.aria-pressed]="selected().has(tile.key)"
+          [class.filled]="skin().get(tile.key) === 'filled'"
+          [class.bare]="skin().get(tile.key) === 'bare'"
+          (pointerdown)="press($event, tile.key)"
+          (pointerenter)="enter(tile.key)"
+          (click)="click($event, tile.key)"
+        ></button>
+      }
+      @for (oval of applied(); track oval.id) {
+        <span
+          class="oval"
+          aria-hidden="true"
+          [class.water]="oval.kind === 'pool'"
+          [style.left.%]="(oval.column / size()) * 100"
+          [style.top.%]="(oval.row / size()) * 100"
+          [style.width.%]="(oval.columns / size()) * 100"
+          [style.height.%]="(oval.rows / size()) * 100"
+        ></span>
+      }
+    </div>
+
+    @if (stroke() === null) {
+      @for (tip of suggestions(); track tip.id) {
+        <div class="tip" role="group" aria-label="Sugerencia" [style]="anchor(tip)">
+          <p>
+            {{ tip.kind === 'pool' ? 'Hay un hueco encerrado' : '¿Lo quieres redondeado?' }}
+          </p>
+          <button type="button" class="close" aria-label="Cerrar sugerencia" (click)="close(tip)">
+            ×
+          </button>
+          @if (tip.kind === 'pool') {
+            <button type="button" class="action" (click)="fill(tip)">
+              Rellenar {{ tip.cells.length }} m²
+            </button>
+            @if (canBeOval(tip)) {
+              <button type="button" class="action" (click)="oval(tip)">Piscina ovalada</button>
+            }
+          } @else {
+            <button type="button" class="action" (click)="oval(tip)">Dar forma ovalada</button>
+          }
+        </div>
+      }
+    }
+  </div>
+
+  <div class="card mx-auto max-w-md" aria-live="polite">
+    <p class="text-2xl font-bold tabular-nums">{{ metres(area().total) }} m²</p>
+    @if (selected().size) {
+      @if (applied().length) {
+        <p class="text-sm">
+          Superficie real calculada. Contando cuadros enteros serían {{ area().squares }} m².
+        </p>
+      }
+      <ul class="my-2 text-sm text-text-muted">
+        @for (zone of area().zones; track $index) {
+          <li>Zona {{ $index + 1 }}: {{ metres(zone) }} m²</li>
+        }
+      </ul>
+      @for (oval of applied(); track oval.id) {
+        <p class="text-sm">
+          {{ describe(oval) }}
+          <button
+            type="button"
+            class="py-1 font-semibold text-primary underline"
+            (click)="removeOval(oval)"
+          >
+            Quitar óvalo
+          </button>
+        </p>
+      }
+      <div class="mt-3 flex flex-wrap items-center justify-center gap-4">
+        @if (quoteUrl(); as url) {
+          <a
+            class="rounded-pill bg-primary px-6 py-3 font-bold text-text-inverse hover:bg-primary-hover"
+            target="_blank"
+            rel="noopener"
+            [href]="url"
+            >Cotizar por WhatsApp</a
+          >
+        }
+        <button type="button" class="py-2 font-semibold text-primary underline" (click)="clear()">
+          Borrar todo
+        </button>
+      </div>
+    } @else {
+      <p class="text-sm text-text-muted">Todavía no has marcado ningún cuadro.</p>
+    }
+  </div>
+</section>
