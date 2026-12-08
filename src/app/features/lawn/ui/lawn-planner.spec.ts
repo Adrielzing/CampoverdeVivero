@@ -106,8 +106,10 @@ describe('LawnPlanner', () => {
 
     button('Quitar óvalo').click();
     await fixture.whenStable();
-    expect(text()).not.toContain('12.86');
-    expect(text()).toContain('12 m²');
+    // El aviso vuelve a ofrecer la piscina, así que se mira solo el resumen.
+    const summary = root().querySelector('.card')!.textContent!;
+    expect(summary).not.toContain('12.86');
+    expect(summary).toContain('12 m²');
   });
 
   it('gives a rectangle an oval shape and drops it when the drawing changes', async () => {
@@ -131,5 +133,21 @@ describe('LawnPlanner', () => {
     await fixture.whenStable();
 
     expect(button('Rellenar 4 m²')).toBeUndefined();
+  });
+
+  it('says what each suggestion would need before choosing it', async () => {
+    ringCells();
+    await fixture.whenStable();
+    const tip = root().querySelector('[aria-label="Sugerencia"]')!.textContent!;
+
+    expect(tip).toContain('Total 16 m² · 16 pedazos');
+    expect(tip).toContain('Total 12.86 m² · 16 pedazos');
+
+    button('Piscina ovalada').click();
+    await fixture.whenStable();
+    const needs = root().querySelector('[aria-label="Qué necesitas"]')!.textContent!;
+    expect(needs).toContain('16 pedazos de 1 m²');
+    expect(needs).toContain('12 enteros y 4 para recortar');
+    expect(needs).toContain('3.14 m²');
   });
 });

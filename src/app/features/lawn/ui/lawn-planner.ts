@@ -65,6 +65,15 @@ export class LawnPlanner {
     ),
   );
 
+  /** Con cuánto césped se quedaría el cliente si elige esa opción. */
+  protected need(s: Shape, action: 'fill' | 'oval'): string {
+    const { total, squares } =
+      action === 'fill'
+        ? measure(new Set([...this.selected(), ...s.cells]), this.applied())
+        : measure(this.selected(), [...this.applied(), s]);
+    return `Total ${metres(total)} m² · ${squares} ${squares === 1 ? 'pedazo' : 'pedazos'}`;
+  }
+
   /** Cómo se ve cada cuadro cuando hay un óvalo encima. */
   protected readonly skin = computed(() => {
     const skin = new Map<string, 'filled' | 'bare'>();

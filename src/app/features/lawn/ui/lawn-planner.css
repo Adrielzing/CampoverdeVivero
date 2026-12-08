@@ -4,7 +4,7 @@
 .scene {
   --board: min(62vw, 420px);
   /* Espacio libre arriba para los avisos. */
-  --head: 5rem;
+  --head: 7.5rem;
   position: relative;
   display: grid;
   place-items: center;
@@ -62,9 +62,96 @@
     var(--forest-500);
   box-shadow: 4px 4px 0 var(--sand-800);
 }
+/* Piscina: borde de piedra a ras del césped y, dentro, un vaso hundido. */
 .oval.water {
-  background: radial-gradient(circle at 35% 35%, #bfe6ef, #4a9fb8 70%, #357e96);
-  box-shadow: 0 0 0 3px var(--sand-50);
+  /* El borde forma parte del óvalo medido; no ocupa más de lo que se calcula. */
+  --coping: clamp(2px, 5cqmin, 8px);
+  --depth: clamp(3px, 9cqmin, 13px);
+  container-type: size;
+  translate: -3px -3px;
+  background:
+    repeating-conic-gradient(rgb(0 0 0 / 12%) 0 0.6deg, transparent 0.6deg 11.25deg),
+    var(--sand-100);
+  box-shadow:
+    1px 1px 0 var(--sand-400),
+    2px 2px 0 var(--sand-500),
+    3px 3px 3px rgb(0 0 0 / 30%);
+}
+.basin {
+  position: absolute;
+  inset: var(--coping);
+  overflow: hidden;
+  border-radius: 50%;
+  /* Azulejos de la pared. */
+  background:
+    repeating-linear-gradient(90deg, transparent 0 6px, rgb(255 255 255 / 45%) 6px 7px),
+    repeating-linear-gradient(0deg, transparent 0 6px, rgb(255 255 255 / 45%) 6px 7px), #2f7f9c;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 25%);
+}
+.surface {
+  position: absolute;
+  inset: 0;
+  /* Bajar el agua en la vista isométrica es moverla hacia abajo y a la derecha del plano. */
+  translate: var(--depth) var(--depth);
+  border-radius: 50%;
+  background:
+    repeating-radial-gradient(
+      ellipse 120% 70% at 8% 108%,
+      transparent 0 15px,
+      rgb(255 255 255 / 9%) 18px,
+      transparent 22px 31px
+    ),
+    repeating-radial-gradient(
+      ellipse 90% 130% at 112% 4%,
+      transparent 0 21px,
+      rgb(255 255 255 / 8%) 25px,
+      transparent 29px 43px
+    ),
+    radial-gradient(ellipse at 62% 62%, #1f6f91, #3a9ebc 55%, #8fd6e3);
+  /* Sombra que la pared deja sobre el agua. */
+  box-shadow: inset 7px 7px 10px rgb(6 40 60 / 45%);
+  animation: ripple 6s ease-in-out infinite alternate;
+}
+.surface::after {
+  content: '';
+  position: absolute;
+  inset: 55% 14% 16% 52%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(255 255 255 / 55%), transparent);
+}
+.ladder {
+  /* Montada sobre el borde (a 45° del óvalo) y entrando en el agua. */
+  position: absolute;
+  top: 14.6%;
+  left: 14.6%;
+  width: 15px;
+  height: 30px;
+  translate: -30% -30%;
+  rotate: -45deg;
+  border: 2px solid #fff;
+  border-bottom: 0;
+  border-radius: 7px 7px 0 0;
+  background: repeating-linear-gradient(transparent 0 6px, #fff 6px 8px);
+  filter: drop-shadow(3px 3px 1px rgb(0 0 0 / 35%));
+}
+/* En óvalos pequeños la escalera taparía el agua. */
+@container (max-width: 80px) {
+  .ladder {
+    display: none;
+  }
+}
+@keyframes ripple {
+  to {
+    background-position:
+      14px 6px,
+      -10px 9px,
+      0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .surface {
+    animation: none;
+  }
 }
 .tip {
   position: absolute;
@@ -101,6 +188,13 @@
   width: 1.5rem;
   height: 1.5rem;
   font-size: 1.125rem;
+}
+.tip .need {
+  margin-bottom: 0.25rem;
+  padding: 0;
+  text-align: center;
+  font-size: 0.75rem;
+  opacity: 0.85;
 }
 .action {
   padding: 0.375rem 0.75rem;

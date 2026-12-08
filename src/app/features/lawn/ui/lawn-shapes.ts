@@ -156,13 +156,17 @@ export function describeShape(s: Shape): string {
   return `${name} de ${s.columns} × ${s.rows} m: ${metres(ovalArea(s))} m², borde ${metres(edge)} m`;
 }
 
-/** Metros de césped en total y por pedazo separado. */
+/** Metros de césped (total y por zona) y piezas de 1 m² que hacen falta. */
 export function measure(cells: Cells, shapes: readonly Shape[]) {
   const coverage = lawnCoverage(cells, shapes);
   const sum = (keys: Iterable<string>) => [...keys].reduce((t, k) => t + coverage.get(k)!, 0);
+  const whole = [...coverage.values()].filter((covered) => covered > 1 - 1e-9).length;
   return {
     total: sum(coverage.keys()),
+    // Cada cuadro con algo de césped necesita su pieza, aunque haya que recortarla.
     squares: coverage.size,
+    whole,
+    cut: coverage.size - whole,
     zones: findZones(new Set(coverage.keys()))
       .map(sum)
       .sort((a, b) => b - a),

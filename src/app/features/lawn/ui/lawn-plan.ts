@@ -28,7 +28,7 @@ export function findZones(cells: Cells): string[][] {
 }
 
 export function quoteMessage(cells: Cells, shapes: readonly Shape[] = []): string {
-  const { total, squares, zones } = measure(cells, shapes);
+  const { total, squares, whole, cut, zones } = measure(cells, shapes);
   const water = new Set(shapes.filter((s) => s.kind === 'pool').flatMap((s) => s.cells));
   const points = [...cells].map((c) => c.split(',').map(Number));
   const rows = points.map(([row]) => row);
@@ -42,9 +42,11 @@ export function quoteMessage(cells: Cells, shapes: readonly Shape[] = []): strin
     }
     drawing.push(line);
   }
-  const curved = shapes.length ? ` (superficie real; ocupa ${squares} cuadros de 1 m²)` : '';
+  const curved = shapes.length ? ' (superficie real)' : '';
+  const trimmed = cut ? ` (${whole} enteros y ${cut} para recortar)` : '';
   return [
     `Hola, quiero cotizar césped: ${metres(total)} m²${curved}.`,
+    `Pedazos de 1 m²: ${squares}${trimmed}`,
     ...zones.map((area, i) => `Zona ${i + 1}: ${metres(area)} m²`),
     ...shapes.map(describeShape),
     '',

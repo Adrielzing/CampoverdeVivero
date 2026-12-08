@@ -31,4 +31,10 @@ describe('lawn plan', () => {
     expect(message).toContain('Piscina ovalada de 2 × 2 m: 3.14 m², borde 6.28 m');
     expect(message).toContain('🟩🟦🟦🟩');
   });
+
+  it('asks for the number of pieces too', () => {
+    const cells = new Set(['0,0', '0,1']);
+
+    expect(quoteMessage(cells)).toContain('Pedazos de 1 m²: 2');
+  });
 });

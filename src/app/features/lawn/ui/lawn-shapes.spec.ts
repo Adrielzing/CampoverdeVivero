@@ -1,4 +1,10 @@
-import { ellipseCellArea, ellipsePerimeter, findShapes, lawnCoverage } from './lawn-shapes';
+import {
+  ellipseCellArea,
+  ellipsePerimeter,
+  findShapes,
+  lawnCoverage,
+  measure,
+} from './lawn-shapes';
 
 const block = (rows: number, columns: number, skip: string[] = []) =>
   new Set(
@@ -54,5 +60,11 @@ describe('lawn shapes', () => {
     expect(total(lawnCoverage(rectangle, findShapes(rectangle)))).toBeCloseTo(Math.PI * 2, 9);
 
     expect(total(lawnCoverage(ring, []))).toBe(12);
+  });
+
+  it('counts the 1 m² pieces to buy, whole and to be cut', () => {
+    // Una curva obliga a usar la pieza entera aunque solo cubra una parte.
+    expect(measure(ring, findShapes(ring))).toMatchObject({ squares: 16, whole: 12, cut: 4 });
+    expect(measure(ring, [])).toMatchObject({ squares: 12, whole: 12, cut: 0 });
   });
 });
