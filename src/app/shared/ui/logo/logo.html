@@ -1,0 +1,52 @@
+<svg
+  class="block h-full w-auto"
+  [attr.viewBox]="'0 0 ' + width() + ' ' + height()"
+  role="img"
+  [attr.aria-label]="label()"
+>
+  @if (isMono()) {
+    <!-- En una sola tinta, cada capa se recorta con las de encima para que no se fundan. -->
+    <defs>
+      @for (layer of layers(); track layer.role; let i = $index; let last = $last) {
+        @if (!last) {
+          <mask
+            [attr.id]="uid + '-' + i"
+            maskUnits="userSpaceOnUse"
+            x="-64"
+            y="-64"
+            [attr.width]="width() + 128"
+            [attr.height]="height() + 128"
+          >
+            <rect
+              x="-64"
+              y="-64"
+              [attr.width]="width() + 128"
+              [attr.height]="height() + 128"
+              fill="white"
+            />
+            <g fill="black" stroke="black" [attr.stroke-width]="gap()" stroke-linejoin="round">
+              @for (above of layers().slice(i + 1); track above.role) {
+                <path [attr.d]="above.d" />
+              }
+            </g>
+          </mask>
+        }
+      }
+    </defs>
+  }
+  <g [attr.transform]="isLockup() ? 'translate(' + lockup.symbolOffsetX + ' 0)' : null">
+    @for (layer of layers(); track layer.role; let i = $index; let last = $last) {
+      <path
+        [attr.d]="layer.d"
+        [style.fill]="fills()[layer.role]"
+        [attr.mask]="isMono() && !last ? 'url(#' + uid + '-' + i + ')' : null"
+      />
+    }
+  </g>
+  @if (isLockup()) {
+    <g [style.fill]="fills().text">
+      <path [attr.d]="lockup.caps" />
+      <path [attr.d]="lockup.name" />
+    </g>
+  }
+</svg>

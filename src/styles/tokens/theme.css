@@ -1,0 +1,55 @@
+/* Tokens semánticos: son los que usan los componentes (bg-primary, text-text-muted, border-border…). */
+@theme static {
+  --color-bg: var(--sand-100);
+  --color-bg-elevated: var(--sand-50);
+  --color-surface: var(--sand-200);
+  --color-surface-strong: var(--sand-300);
+  --color-bg-inverse: var(--forest-800);
+
+  --color-text: var(--ink-900);
+  --color-text-muted: var(--ink-500);
+  --color-text-subtle: var(--ink-400);
+  --color-text-inverse: var(--sand-100);
+  --color-text-accent: var(--forest-600);
+
+  --color-primary: var(--forest-600);
+  --color-primary-hover: var(--forest-700);
+  --color-primary-strong: var(--forest-800);
+  --color-primary-soft: var(--forest-100);
+
+  --color-accent: var(--clay-500);
+  --color-accent-hover: var(--clay-600);
+  --color-accent-soft: var(--clay-100);
+
+  --color-border: color-mix(in srgb, var(--ink-900) 8%, transparent);
+  --color-border-strong: color-mix(in srgb, var(--ink-900) 18%, transparent);
+  --color-border-inverse: color-mix(in srgb, var(--sand-100) 20%, transparent);
+
+  --color-overlay: var(--forest-950);
+  --color-on-media: var(--white);
+
+  --color-logo-sun: var(--wheat-500);
+  --color-logo-hill-far: var(--forest-300);
+  --color-logo-hill-mid: var(--forest-500);
+  --color-logo-hill-near: var(--forest-800);
+  --color-logo-text: var(--forest-800);
+  --color-logo-inverse-sun: var(--wheat-300);
+  --color-logo-inverse-hill-far: var(--forest-500);
+  --color-logo-inverse-hill-mid: var(--forest-300);
+  --color-logo-inverse-hill-near: var(--sand-100);
+  --color-logo-inverse-text: var(--sand-100);
+
+  --color-success: var(--forest-500);
+  --color-warning: var(--wheat-700);
+  --color-error: var(--clay-700);
+  --color-focus: var(--clay-400);
+
+  --font-sans: 'Manrope Variable', system-ui, sans-serif;
+  --font-serif: 'Fraunces Variable', Georgia, serif;
+
+  --radius-base: 0.5rem;
+  --radius-pill: 999px;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --container-page: 1280px;
+  --spacing-section: clamp(5rem, 10vw, 9rem);
+}

@@ -30,6 +30,23 @@ src/app/
 
 `features/catalog` es la referencia a imitar.
 
+## Identidad de marca
+
+Sale de la landing de Vivero Campoverde. La guía del logo está en [`docs/marca.md`](docs/marca.md).
+
+| Qué           | Dónde                          | Cómo se usa                                       |
+| :------------ | :----------------------------- | :------------------------------------------------ |
+| Colores       | `src/styles/tokens/`           | `bg-primary`, `text-text-muted`, `border-border`  |
+| Tipografías   | Fraunces y Manrope (locales)   | `font-serif`, `font-sans`                         |
+| Logo          | `@shared/ui/logo`              | `<app-logo class="h-12" variant="inverse" />`     |
+| Ilustraciones | `@shared/ui/iso-illustration`  | `<app-iso-illustration name="tienda" />`          |
+| Botón         | `@shared/ui/button`            | `variant`: `primary`, `outline` o `light`         |
+| Logos en SVG  | `public/assets/brand/`         | `assets/brand/campoverde-horizontal.svg`          |
+| Fotos         | `public/assets/images/photos/` | `assets/images/photos/<archivo>.webp`             |
+| Clientes      | `public/assets/images/clients/`| `assets/images/clients/<archivo>.png`             |
+
+En los componentes se usan los tokens semánticos, no colores sueltos ni la paleta base.
+
 ## Reglas de dependencia
 
 - `features/` importa de `shared/` y `core/`.

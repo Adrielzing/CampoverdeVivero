@@ -1,0 +1,56 @@
+:root {
+  color-scheme: light;
+
+  --forest-50: #f1f5ef;
+  --forest-100: #dfe9dc;
+  --forest-200: #c0d4bb;
+  --forest-300: #97b78f;
+  --forest-400: #6d9665;
+  --forest-500: #4a7746;
+  --forest-600: #2f5d34;
+  --forest-700: #254a2a;
+  --forest-800: #1c3a21;
+  --forest-900: #14291a;
+  --forest-950: #0a140c;
+
+  --sand-50: #faf8f4;
+  --sand-100: #f4f1ea;
+  --sand-200: #e9e4d8;
+  --sand-300: #d9d1bf;
+  --sand-400: #c2b59b;
+  --sand-500: #a6977a;
+  --sand-600: #87785d;
+  --sand-700: #6a5d48;
+  --sand-800: #4e4436;
+  --sand-900: #332c23;
+
+  --ink-50: #f3f4f2;
+  --ink-100: #e4e7e3;
+  --ink-200: #c9cec7;
+  --ink-300: #a9b0a7;
+  --ink-400: #838c81;
+  --ink-500: #5b6559;
+  --ink-600: #444d43;
+  --ink-700: #2e372f;
+  --ink-800: #1f2a23;
+  --ink-900: #14201a;
+
+  --clay-50: #fbf3ee;
+  --clay-100: #f5e1d5;
+  --clay-200: #ebc3ac;
+  --clay-300: #dea07f;
+  --clay-400: #cc8159;
+  --clay-500: #b8693f;
+  --clay-600: #9a5432;
+  --clay-700: #7a4129;
+  --clay-800: #5b3120;
+  --clay-900: #3e2217;
+
+  --wheat-100: #f6ecd6;
+  --wheat-300: #e3c88c;
+  --wheat-500: #c79c4a;
+  --wheat-700: #8c6a2c;
+
+  --white: #ffffff;
+  --black: #000000;
+}
