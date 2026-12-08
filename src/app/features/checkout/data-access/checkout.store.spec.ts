@@ -148,4 +148,21 @@ describe('CheckoutStore', () => {
 
     expect(store.result()).toMatchObject({ code: 'CV-1001', whatsAppUrl: null });
   });
+
+  it('keeps what is needed to resend the message and order again', () => {
+    const { store, cart, backend, mine } = setup();
+    addMonstera(cart);
+    TestBed.inject(StoreInfoService).info.set({
+      whatsAppNumber: '593990000000',
+      address: '',
+      openingHours: '',
+    });
+
+    store.send(data);
+    backend.expectOne(ORDERS).flush(placed);
+
+    const saved = mine.orders()[0];
+    expect(saved.message).toBe(new URL(store.result()!.whatsAppUrl!).searchParams.get('text'));
+    expect(saved.lines).toEqual([expect.objectContaining({ variantId: 'v1', quantity: 2 })]);
+  });
 });

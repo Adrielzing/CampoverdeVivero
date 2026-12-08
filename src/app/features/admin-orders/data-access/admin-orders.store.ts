@@ -5,7 +5,8 @@ import { API_BASE_URL } from '@core/config/api-config.token';
 import { SKIP_ERROR_NOTIFICATION } from '@core/interceptors/error.interceptor';
 import { withIdempotencyKey } from '@core/interceptors/idempotency.interceptor';
 import { ApiResponse } from '@core/models/api-response.model';
-import { isFinalFailure, toApiError } from '@core/services/api-error';
+import { ApiError, isFinalFailure, toApiError } from '@core/services/api-error';
+import { AuthService } from '@core/services/auth.service';
 import { IdempotencyKeys } from '@core/services/idempotency-keys.service';
 import { NotificationService } from '@core/services/notification.service';
 import { OrderStatus } from '@shared/utils/order-labels';
@@ -13,9 +14,22 @@ import {
   OrderAction,
   OrderDetail,
   OrderSummary,
+  PendingSale,
+  SaleLine,
   SaleProduct,
   SaleVariant,
 } from './admin-orders.models';
+
+const SALE_KEY = 'cv_pending_sale';
+
+function readSale(): PendingSale | null {
+  try {
+    const sale = JSON.parse(localStorage.getItem(SALE_KEY) ?? 'null');
+    return sale && typeof sale.key === 'string' && Array.isArray(sale.lines) ? sale : null;
+  } catch {
+    return null;
+  }
+}
 
 @Injectable({ providedIn: 'root' })
 export class AdminOrdersStore {
@@ -23,6 +37,9 @@ export class AdminOrdersStore {
   private readonly baseUrl = inject(API_BASE_URL);
   private readonly keys = inject(IdempotencyKeys);
   private readonly notifications = inject(NotificationService);
+  private readonly auth = inject(AuthService);
+
+  readonly pendingSale = signal<PendingSale | null>(null);
 
   readonly orders = signal<OrderSummary[]>([]);
   readonly total = signal(0);
@@ -88,17 +105,56 @@ export class AdminOrdersStore {
     );
   }
 
-  sell(
-    items: { variantId: string; quantity: number }[],
-    customerName: string | null,
-    done: (order: OrderDetail) => void,
-  ): void {
-    const body = { items, customerName };
+  sell(lines: SaleLine[], customerName: string | null, done: (order: OrderDetail) => void): void {
+    if (this.saving()) return;
+    // Se guarda antes de enviar: si la página se recarga, el reintento usa la misma clave.
+    const sale = this.pendingSale() ?? {
+      userId: this.auth.user()?.id,
+      key: crypto.randomUUID(),
+      lines,
+      customerName,
+    };
+    this.keepSale(sale);
+    const body = {
+      items: sale.lines.map((l) => ({ variantId: l.id, quantity: l.quantity })),
+      customerName: sale.customerName,
+    };
     this.write(
-      `sale:${JSON.stringify(body)}`,
-      (context) => this.post<OrderDetail>('admin/orders/in-store', body, context),
-      done,
+      null,
+      (context) =>
+        this.post<OrderDetail>(
+          'admin/orders/in-store',
+          body,
+          withIdempotencyKey(sale.key, context),
+        ),
+      (order) => {
+        this.keepSale(null);
+        done(order);
+      },
+      (error) => {
+        if (isFinalFailure(error)) this.keepSale(null);
+      },
     );
+  }
+
+  /** Se llama al abrir la pantalla; solo vale para quien la envió. */
+  restoreSale(): void {
+    const sale = readSale();
+    this.pendingSale.set(sale && sale.userId === this.auth.user()?.id ? sale : null);
+  }
+
+  discardSale(): void {
+    this.keepSale(null);
+  }
+
+  private keepSale(sale: PendingSale | null): void {
+    this.pendingSale.set(sale);
+    try {
+      if (sale) localStorage.setItem(SALE_KEY, JSON.stringify(sale));
+      else localStorage.removeItem(SALE_KEY);
+    } catch {
+      // Sin almacenamiento queda en memoria mientras no se recargue.
+    }
   }
 
   searchProducts(search: string): void {
@@ -120,7 +176,7 @@ export class AdminOrdersStore {
     intent: string | null,
     call: (context: HttpContext) => Observable<T>,
     done: (result: T) => void,
-    refresh?: () => void,
+    failed?: (error: ApiError) => void,
   ): void {
     if (this.saving()) return;
     this.saving.set(true);
@@ -140,7 +196,7 @@ export class AdminOrdersStore {
         const details: string[] = failure.error?.errors ?? [];
         this.error.set([error.message, ...details].join(' '));
         this.saving.set(false);
-        refresh?.();
+        failed?.(error);
       },
     });
   }

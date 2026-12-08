@@ -20,6 +20,9 @@
         Cancelar pedido
       </app-button>
     }
+    <a class="chip self-center" target="_blank" [routerLink]="['/pedido', order.trackingKey]">
+      Ver comprobante
+    </a>
     <app-button variant="outline" (pressed)="copyLink()">Copiar enlace de seguimiento</app-button>
   </div>
 

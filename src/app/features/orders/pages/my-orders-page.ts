@@ -1,7 +1,9 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { MyOrdersStore } from '@core/orders/my-orders.store';
+import { Router, RouterLink } from '@angular/router';
+import { CartStore } from '@core/cart/cart.store';
+import { MyOrdersStore, SavedOrder } from '@core/orders/my-orders.store';
+import { StoreInfoService } from '@core/store/store-info.service';
 
 @Component({
   selector: 'app-my-orders-page',
@@ -12,9 +14,9 @@ import { MyOrdersStore } from '@core/orders/my-orders.store';
       <p class="mb-6 text-text-muted">Los pedidos enviados desde este navegador.</p>
       <ul class="flex flex-col gap-3">
         @for (order of store.orders(); track order.code) {
-          <li>
+          <li class="card">
             <a
-              class="card flex items-center justify-between gap-4 hover:border-primary"
+              class="flex items-center justify-between gap-4 hover:text-primary"
               [routerLink]="['/pedido', order.trackingKey]"
             >
               <span>
@@ -28,6 +30,23 @@ import { MyOrdersStore } from '@core/orders/my-orders.store';
                 <span class="text-sm font-semibold text-primary">Ver estado</span>
               </span>
             </a>
+            <div class="mt-3 flex flex-wrap gap-3">
+              @if (order.message && info.info()?.whatsAppNumber) {
+                <a
+                  class="chip"
+                  target="_blank"
+                  rel="noopener"
+                  [href]="whatsApp(order.message)"
+                  (click)="info.track('WhatsAppClick')"
+                  >Reenviar por WhatsApp</a
+                >
+              }
+              @if (order.lines?.length) {
+                <button type="button" class="chip" (click)="orderAgain(order)">
+                  Pedir de nuevo
+                </button>
+              }
+            </div>
           </li>
         } @empty {
           <li>
@@ -42,4 +61,16 @@ import { MyOrdersStore } from '@core/orders/my-orders.store';
 })
 export class MyOrdersPage {
   protected readonly store = inject(MyOrdersStore);
+  protected readonly info = inject(StoreInfoService);
+  private readonly cart = inject(CartStore);
+  private readonly router = inject(Router);
+
+  protected whatsApp(message: string): string {
+    return `https://wa.me/${this.info.info()!.whatsAppNumber}?text=${encodeURIComponent(message)}`;
+  }
+
+  protected orderAgain(order: SavedOrder): void {
+    for (const { quantity, ...line } of order.lines ?? []) this.cart.add(line, quantity);
+    this.router.navigate(['/cart']);
+  }
 }

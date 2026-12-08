@@ -115,12 +115,16 @@ export class CheckoutStore {
 
   private succeed(order: PlacedOrder, data: OrderData): void {
     this.forget();
+    const text = message(order, data);
+    const lines = this.cart.lines();
     this.cart.clear();
     this.myOrders.remember({
       code: order.code,
       trackingKey: order.trackingKey,
       total: order.subtotal,
       createdAt: new Date().toISOString(),
+      message: text,
+      lines,
     });
 
     const known = this.storeInfo.info();
@@ -137,9 +141,7 @@ export class CheckoutStore {
         code: order.code,
         trackingKey: order.trackingKey,
         subtotal: order.subtotal,
-        whatsAppUrl: number
-          ? `https://wa.me/${number}?text=${encodeURIComponent(message(order, data))}`
-          : null,
+        whatsAppUrl: number ? `https://wa.me/${number}?text=${encodeURIComponent(text)}` : null,
       });
       this.sending.set(false);
     };

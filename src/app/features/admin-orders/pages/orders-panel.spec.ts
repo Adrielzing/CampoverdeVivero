@@ -35,6 +35,7 @@ const order = (status: string) => ({
 let roles: string[] = ['Sales'];
 
 function configure(): HttpTestingController {
+  TestBed.resetTestingModule();
   TestBed.configureTestingModule({
     providers: [
       provideRouter([]),
@@ -54,6 +55,8 @@ const button = (page: HTMLElement, label: string) =>
   [...page.querySelectorAll('button')].find((b) => b.textContent!.trim() === label);
 
 describe('order panel', () => {
+  beforeEach(() => localStorage.clear());
+
   async function open(status: string) {
     const backend = configure();
     const fixture: ComponentFixture<OrderPage> = TestBed.createComponent(OrderPage);
@@ -124,6 +127,55 @@ describe('order panel', () => {
     expect(asked).toHaveBeenCalled();
     backend.expectNone(`${ORDER}/cancel`);
     asked.mockRestore();
+  });
+
+  it('opens the receipt from the panel', async () => {
+    const { page } = await open('Paid');
+
+    expect(page.querySelector('a[href="/pedido/abc123"]')?.textContent).toContain('comprobante');
+  });
+
+  it('never registers a sale twice when the answer is lost, even reloading', async () => {
+    async function openSale() {
+      const backend = configure();
+      const fixture = TestBed.createComponent(SalePage);
+      fixture.detectChanges();
+      backend
+        .expectOne((r) => r.url === `${API}/store/products`)
+        .flush({ data: { items: [{ name: 'Potus', slug: 'potus', inStock: true }] } });
+      await fixture.whenStable();
+      return { backend, fixture, page: fixture.nativeElement as HTMLElement };
+    }
+    const first = await openSale();
+    button(first.page, 'Potus')!.click();
+    first.backend.expectOne(`${API}/store/products/potus`).flush({
+      data: { name: 'Potus', variants: [{ id: 'v9', label: 'Chica', price: 6, stock: 3 }] },
+    });
+    await first.fixture.whenStable();
+    button(first.page, 'Agregar Chica')!.click();
+    first.page.querySelector<HTMLInputElement>('input[name="customer"]')!.value = 'Luis';
+    await first.fixture.whenStable();
+    button(first.page, 'Registrar venta')!.click();
+    const lost = first.backend.expectOne(`${API}/admin/orders/in-store`);
+    lost.error(new ProgressEvent('error'));
+
+    const reloaded = await openSale();
+
+    expect(reloaded.page.textContent).toContain('1 × Potus (Chica)');
+    expect(button(reloaded.page, 'Quitar')).toBeUndefined();
+    expect(reloaded.page.querySelector<HTMLInputElement>('input[name="customer"]')!.readOnly).toBe(
+      true,
+    );
+    button(reloaded.page, 'Reintentar registro')!.click();
+    const retry = reloaded.backend.expectOne(`${API}/admin/orders/in-store`);
+    expect(retry.request.body).toEqual(lost.request.body);
+    expect(retry.request.headers.get('Idempotency-Key')).toBe(
+      lost.request.headers.get('Idempotency-Key'),
+    );
+    retry.flush({ message: 'No hay stock.' }, { status: 409, statusText: 'x' });
+    await reloaded.fixture.whenStable();
+    // El servidor ya respondió: la venta se puede volver a editar.
+    expect(button(reloaded.page, 'Quitar')).toBeDefined();
   });
 
   it('copies the tracking link', async () => {

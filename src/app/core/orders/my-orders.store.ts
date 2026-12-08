@@ -1,6 +1,11 @@
 import { Injectable, signal } from '@angular/core';
+import { CartLine } from '../cart/cart.store';
 
 export interface SavedOrder {
+  /** Texto enviado por WhatsApp, para poder reenviarlo. */
+  message?: string;
+  /** Para «pedir de nuevo»; el carrito vuelve a comprobar precios y existencias. */
+  lines?: CartLine[];
   code: string;
   trackingKey: string;
   total: number;

@@ -41,3 +41,11 @@ export interface SaleLine extends SaleVariant {
   productName: string;
   quantity: number;
 }
+
+/** Venta enviada cuya respuesta no llegó: solo se puede reintentar tal cual. */
+export interface PendingSale {
+  userId: string | undefined;
+  key: string;
+  lines: SaleLine[];
+  customerName: string | null;
+}

@@ -10,6 +10,12 @@ import { AdminOrdersStore } from '../data-access/admin-orders.store';
   imports: [CurrencyPipe, Button],
   template: `
     <h1 class="mb-4 text-3xl">Venta en el local</h1>
+    @if (pending() && !store.saving()) {
+      <div class="card mb-4 border-accent bg-accent-soft" role="alert">
+        <p class="mb-2">No sabemos si la última venta se registró. Reinténtala: no se duplicará.</p>
+        <button type="button" class="chip" (click)="discard()">Descartar</button>
+      </div>
+    }
     <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
       <section>
         <form
@@ -53,7 +59,7 @@ import { AdminOrdersStore } from '../data-access/admin-orders.store';
                   >
                   <app-button
                     variant="outline"
-                    [disabled]="variant.stock === 0"
+                    [disabled]="variant.stock === 0 || !!pending()"
                     (pressed)="add(product.name, variant)"
                   >
                     Agregar {{ variant.label }}
@@ -72,13 +78,15 @@ import { AdminOrdersStore } from '../data-access/admin-orders.store';
             <li class="flex items-center justify-between gap-3 py-2">
               <span>{{ line.quantity }} × {{ line.productName }} ({{ line.label }})</span>
               <span class="tabular-nums">{{ line.price * line.quantity | currency }}</span>
-              <button
-                type="button"
-                class="min-h-11 font-semibold text-error"
-                (click)="remove(line.id)"
-              >
-                Quitar
-              </button>
+              @if (!pending()) {
+                <button
+                  type="button"
+                  class="min-h-11 font-semibold text-error"
+                  (click)="remove(line.id)"
+                >
+                  Quitar
+                </button>
+              }
             </li>
           } @empty {
             <li class="text-text-muted">Agrega plantas.</li>
@@ -96,6 +104,8 @@ import { AdminOrdersStore } from '../data-access/admin-orders.store';
             name="customer"
             autocomplete="off"
             maxlength="80"
+            [value]="pending()?.customerName ?? ''"
+            [readOnly]="!!pending()"
           />
         </label>
         <p class="field-error" role="alert">{{ store.error() }}</p>
@@ -103,7 +113,7 @@ import { AdminOrdersStore } from '../data-access/admin-orders.store';
           [disabled]="store.saving() || lines().length === 0"
           (pressed)="register(customer.value)"
         >
-          Registrar venta
+          {{ pending() && !store.saving() ? 'Reintentar registro' : 'Registrar venta' }}
         </app-button>
       </section>
     </div>
@@ -114,7 +124,9 @@ export class SalePage {
   protected readonly store = inject(AdminOrdersStore);
   private readonly router = inject(Router);
 
-  protected readonly lines = signal<SaleLine[]>([]);
+  private readonly draft = signal<SaleLine[]>([]);
+  protected readonly pending = this.store.pendingSale;
+  protected readonly lines = computed(() => this.pending()?.lines ?? this.draft());
   protected readonly total = computed(
     () => this.lines().reduce((sum, l) => sum + Math.round(l.price * 100) * l.quantity, 0) / 100,
   );
@@ -123,10 +135,17 @@ export class SalePage {
     this.store.error.set('');
     this.store.picked.set(null);
     this.store.searchProducts('');
+    this.store.restoreSale();
+  }
+
+  protected discard(): void {
+    if (window.confirm('¿Descartar? Revisa antes en Pedidos si la venta quedó registrada.')) {
+      this.store.discardSale();
+    }
   }
 
   protected add(productName: string, variant: SaleVariant): void {
-    this.lines.update((lines) => {
+    this.draft.update((lines) => {
       const existing = lines.find((l) => l.id === variant.id);
       if (!existing) return [...lines, { ...variant, productName, quantity: 1 }];
       return lines.map((l) =>
@@ -136,14 +155,14 @@ export class SalePage {
   }
 
   protected remove(variantId: string): void {
-    this.lines.update((lines) => lines.filter((l) => l.id !== variantId));
+    this.draft.update((lines) => lines.filter((l) => l.id !== variantId));
   }
 
   protected register(customer: string): void {
-    this.store.sell(
-      this.lines().map((l) => ({ variantId: l.id, quantity: l.quantity })),
-      customer.trim() || null,
-      (order) => this.router.navigate(['/admin/orders', order.id]),
+    // Si el servidor rechaza la venta, las líneas siguen en pantalla para corregirlas.
+    this.draft.set(this.lines());
+    this.store.sell(this.lines(), customer.trim() || null, (order) =>
+      this.router.navigate(['/admin/orders', order.id]),
     );
   }
 }
