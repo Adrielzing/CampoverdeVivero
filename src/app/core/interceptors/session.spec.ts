@@ -13,7 +13,13 @@ const session = (accessToken: string) => ({
   data: {
     accessToken,
     expiresAt: '2030-01-01T00:00:00Z',
-    user: { id: '1', email: 'a@b.test', fullName: 'Ana', roles: ['Admin'], mustChangePassword: false },
+    user: {
+      id: '1',
+      email: 'a@b.test',
+      fullName: 'Ana',
+      roles: ['Admin'],
+      mustChangePassword: false,
+    },
   },
 });
 const unauthorized = { status: 401, statusText: 'Unauthorized' };

@@ -1,6 +1,11 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRouteSnapshot, Router, RouterStateSnapshot, provideRouter } from '@angular/router';
+import {
+  ActivatedRouteSnapshot,
+  Router,
+  RouterStateSnapshot,
+  provideRouter,
+} from '@angular/router';
 import { CurrentUser } from '../models/auth.model';
 import { AuthService } from '../services/auth.service';
 import { roleGuard } from './role.guard';
@@ -9,7 +14,10 @@ describe('roleGuard', () => {
   const user = signal<CurrentUser | null>(null);
   const run = () =>
     TestBed.runInInjectionContext(() =>
-      roleGuard('Admin')({} as ActivatedRouteSnapshot, { url: '/admin/users' } as RouterStateSnapshot),
+      roleGuard('Admin')(
+        {} as ActivatedRouteSnapshot,
+        { url: '/admin/users' } as RouterStateSnapshot,
+      ),
     );
   const asUser = (roles: CurrentUser['roles'], mustChangePassword = false) =>
     user.set({ id: '1', email: 'a@b.test', fullName: 'Ana', roles, mustChangePassword });

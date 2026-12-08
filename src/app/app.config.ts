@@ -29,7 +29,9 @@ export const appConfig: ApplicationConfig = {
       withViewTransitions(),
       withInMemoryScrolling({ anchorScrolling: 'enabled', scrollPositionRestoration: 'enabled' }),
     ),
-    provideHttpClient(withInterceptors([errorInterceptor, authInterceptor, idempotencyInterceptor])),
+    provideHttpClient(
+      withInterceptors([errorInterceptor, authInterceptor, idempotencyInterceptor]),
+    ),
     provideAppInitializer(() => inject(AuthService).restore()),
     { provide: ErrorHandler, useClass: GlobalErrorHandler },
   ],

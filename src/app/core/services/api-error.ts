@@ -9,7 +9,11 @@ export interface ApiError {
 
 export function toApiError(error: unknown): ApiError {
   if (!(error instanceof HttpErrorResponse) || error.status === 0) {
-    return { status: 0, code: null, message: 'No pudimos conectar. Revisa tu conexión e inténtalo de nuevo.' };
+    return {
+      status: 0,
+      code: null,
+      message: 'No pudimos conectar. Revisa tu conexión e inténtalo de nuevo.',
+    };
   }
   return {
     status: error.status,

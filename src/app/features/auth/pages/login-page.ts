@@ -15,11 +15,24 @@ import { Button } from '@shared/ui/button';
       <form class="card flex flex-col gap-4" [formGroup]="form" (ngSubmit)="submit()">
         <label class="field">
           Correo
-          <input class="input" type="email" name="email" autocomplete="username" spellcheck="false" formControlName="email" />
+          <input
+            class="input"
+            type="email"
+            name="email"
+            autocomplete="username"
+            spellcheck="false"
+            formControlName="email"
+          />
         </label>
         <label class="field">
           Contraseña
-          <input class="input" type="password" name="password" autocomplete="current-password" formControlName="password" />
+          <input
+            class="input"
+            type="password"
+            name="password"
+            autocomplete="current-password"
+            formControlName="password"
+          />
         </label>
         <p class="field-error" role="alert">{{ error() }}</p>
         <app-button type="submit" [disabled]="sending()">
@@ -70,6 +83,8 @@ export class LoginPage {
     }
     // Solo rutas internas.
     const target = this.returnUrl();
-    this.router.navigateByUrl(target?.startsWith('/') && !target.startsWith('//') ? target : homeFor(user.roles));
+    this.router.navigateByUrl(
+      target?.startsWith('/') && !target.startsWith('//') ? target : homeFor(user.roles),
+    );
   }
 }

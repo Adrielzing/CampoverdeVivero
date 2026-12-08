@@ -1,0 +1,29 @@
+<a href="#contenido" class="sr-only focus:not-sr-only focus:p-3">Saltar al contenido</a>
+<header class="border-b border-border bg-bg-elevated">
+  <div class="mx-auto flex max-w-page flex-wrap items-center gap-x-6 gap-y-2 px-6 py-3">
+    <a routerLink="/" aria-label="Ir a la tienda"><app-logo class="h-12" /></a>
+    <nav class="flex grow gap-4" aria-label="Panel">
+      @for (link of links(); track link.path) {
+        <a
+          class="text-sm font-semibold text-text-muted hover:text-primary"
+          routerLinkActive="text-primary underline underline-offset-8"
+          ariaCurrentWhenActive="page"
+          [routerLink]="link.path"
+        >
+          {{ link.label }}
+        </a>
+      }
+    </nav>
+    <span class="text-sm text-text-muted">{{ auth.user()?.fullName }}</span>
+    <button
+      type="button"
+      class="min-h-11 text-sm font-semibold hover:text-primary"
+      (click)="logout()"
+    >
+      Salir
+    </button>
+  </div>
+</header>
+<main id="contenido" class="mx-auto max-w-page px-6 py-8">
+  <router-outlet />
+</main>

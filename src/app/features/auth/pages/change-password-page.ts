@@ -19,16 +19,34 @@ import { Button } from '@shared/ui/button';
         @if (!forced()) {
           <label class="field">
             Contraseña actual
-            <input class="input" type="password" name="current" autocomplete="current-password" formControlName="current" />
+            <input
+              class="input"
+              type="password"
+              name="current"
+              autocomplete="current-password"
+              formControlName="current"
+            />
           </label>
         }
         <label class="field">
           Contraseña nueva (8 o más caracteres)
-          <input class="input" type="password" name="next" autocomplete="new-password" formControlName="next" />
+          <input
+            class="input"
+            type="password"
+            name="next"
+            autocomplete="new-password"
+            formControlName="next"
+          />
         </label>
         <label class="field">
           Repite la contraseña nueva
-          <input class="input" type="password" name="repeat" autocomplete="new-password" formControlName="repeat" />
+          <input
+            class="input"
+            type="password"
+            name="repeat"
+            autocomplete="new-password"
+            formControlName="repeat"
+          />
         </label>
         <p class="field-error" role="alert">{{ error() }}</p>
         <app-button type="submit" [disabled]="sending()">
