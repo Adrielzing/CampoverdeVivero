@@ -72,9 +72,11 @@ export class OrderPage {
   }
 
   private confirmCancel(): boolean {
-    // Un pedido nuevo no movió stock; los demás lo devuelven.
-    return (
-      this.order()?.status === 'New' || window.confirm('¿Cancelar el pedido y devolver el stock?')
+    // Cancelar no tiene vuelta atrás. Un pedido nuevo todavía no movió stock.
+    return window.confirm(
+      this.order()?.status === 'New'
+        ? '¿Cancelar el pedido? No se puede reabrir.'
+        : '¿Cancelar el pedido y devolver el stock? No se puede reabrir.',
     );
   }
 }

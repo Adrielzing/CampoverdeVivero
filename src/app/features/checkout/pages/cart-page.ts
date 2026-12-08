@@ -1,5 +1,6 @@
 import { CurrencyPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { CartStore } from '@core/cart/cart.store';
@@ -33,6 +34,7 @@ export class CartPage {
 
   constructor() {
     this.checkout.reset();
+    this.form.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.invalid.set(null));
     this.cart.revalidate().subscribe((notices) => this.notices.set(notices));
   }
 

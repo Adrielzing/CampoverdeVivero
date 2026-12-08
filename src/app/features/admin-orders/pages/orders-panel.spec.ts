@@ -108,6 +108,24 @@ describe('order panel', () => {
     expect(page.textContent).toContain('Monstera: quedan 1');
   });
 
+  it('shows the shipping line between subtotal and total', async () => {
+    const { page } = await open('New');
+
+    expect(page.textContent).toContain('Envío');
+    expect(page.textContent).toContain('Por confirmar');
+  });
+
+  it('does not cancel a new order without asking', async () => {
+    const asked = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    const { backend, page } = await open('New');
+
+    button(page, 'Cancelar pedido')!.click();
+
+    expect(asked).toHaveBeenCalled();
+    backend.expectNone(`${ORDER}/cancel`);
+    asked.mockRestore();
+  });
+
   it('copies the tracking link', async () => {
     const copied: string[] = [];
     Object.defineProperty(navigator, 'clipboard', {

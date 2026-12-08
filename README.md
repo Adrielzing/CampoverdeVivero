@@ -13,8 +13,15 @@ npm ci
 npm start
 ```
 
-El panel del personal está en `/login` y usa la API real (`http://localhost:5252`); el catálogo
-público sigue con datos de ejemplo hasta la etapa 2. En producción el servidor web debe reenviar
+Necesita el backend en `http://localhost:5252`.
+
+| Quién    | Rutas                                                                                       |
+| :------- | :------------------------------------------------------------------------------------------ |
+| Cliente  | `/catalog`, `/catalog/:slug`, `/cart`, `/mis-pedidos`, `/pedido/:clave`                     |
+| Personal | `/login` y `/admin`: pedidos, venta en el local, plantas, categorías, usuarios y tienda     |
+
+El número de WhatsApp, la dirección y el horario se configuran en `/admin/settings`. El carrito y
+«Mis pedidos» se guardan en el navegador del cliente. En producción el servidor web debe reenviar
 `/api` y `/files` al backend.
 
 ## Estructura
@@ -65,5 +72,3 @@ En los componentes se usan los tokens semánticos, no colores sueltos ni la pale
 | `npm run build` | Build de producción                |
 | `npm run lint`  | ESLint                             |
 | `npm test`      | Pruebas con Vitest                 |
-
-En desarrollo el catálogo usa datos de ejemplo (`enableMockData` en `src/environments`).

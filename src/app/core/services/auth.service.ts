@@ -56,7 +56,7 @@ export class AuthService {
 
   /** Al arrancar la aplicación. Nunca falla: sin sesión, los guards llevan al login. */
   restore(): Observable<void> {
-    return localStorage.getItem(SESSION_HINT)
+    return hint((storage) => storage.getItem(SESSION_HINT) !== null, false)
       ? this.refresh().pipe(catchError(() => of(undefined)))
       : of(undefined);
   }
@@ -89,12 +89,21 @@ export class AuthService {
   private store(session: Session): void {
     this.accessToken = session.accessToken;
     this.currentUser.set(session.user);
-    localStorage.setItem(SESSION_HINT, '1');
+    hint((storage) => storage.setItem(SESSION_HINT, '1'), undefined);
   }
 
   private clear(): void {
     this.accessToken = null;
     this.currentUser.set(null);
-    localStorage.removeItem(SESSION_HINT);
+    hint((storage) => storage.removeItem(SESSION_HINT), undefined);
+  }
+}
+
+/** El navegador puede bloquear el almacenamiento; la tienda debe abrir igual. */
+function hint<T>(use: (storage: Storage) => T, fallback: T): T {
+  try {
+    return use(localStorage);
+  } catch {
+    return fallback;
   }
 }

@@ -10,7 +10,7 @@ import { AdminOrdersStore } from '../data-access/admin-orders.store';
   imports: [CurrencyPipe, Button],
   template: `
     <h1 class="mb-4 text-3xl">Venta en el local</h1>
-    <div class="grid items-start gap-6 lg:grid-cols-2">
+    <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
       <section>
         <form
           class="mb-3 flex gap-2"

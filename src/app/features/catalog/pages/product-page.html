@@ -11,7 +11,7 @@
     <app-button (pressed)="reload()">Reintentar</app-button>
   } @else {
     @if (store.product(); as product) {
-      <div class="mt-4 grid items-start gap-8 md:grid-cols-2">
+      <div class="mt-4 grid grid-cols-1 items-start gap-8 md:grid-cols-2">
         <div>
           <div class="aspect-square overflow-hidden rounded-xl">
             @if (product.images[photo()]; as image) {
