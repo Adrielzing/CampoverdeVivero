@@ -9,7 +9,7 @@ export interface ToastItem {
 @Component({
   selector: 'app-toast-stack',
   template: `
-    <div class="fixed right-4 bottom-4 flex w-80 flex-col gap-2" aria-live="polite">
+    <div class="fixed right-4 bottom-4 flex w-80 max-w-[calc(100vw-2rem)] flex-col gap-2" aria-live="polite">
       @for (item of items(); track item.id) {
         <div
           class="flex items-start justify-between gap-3 rounded-lg border border-border p-3 text-sm shadow-lg"

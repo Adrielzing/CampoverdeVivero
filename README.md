@@ -13,6 +13,10 @@ npm ci
 npm start
 ```
 
+El panel del personal está en `/login` y usa la API real (`http://localhost:5252`); el catálogo
+público sigue con datos de ejemplo hasta la etapa 2. En producción el servidor web debe reenviar
+`/api` y `/files` al backend.
+
 ## Estructura
 
 ```

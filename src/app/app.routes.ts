@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { CATALOG_MANAGERS } from '@core/constants/roles';
+import { CATALOG_MANAGERS, ROLES } from '@core/constants/roles';
 import { roleGuard } from '@core/guards/role.guard';
 import { MainLayout } from '@core/layout/main-layout';
 
@@ -11,6 +11,11 @@ export const routes: Routes = [
       import('./core/layout/admin-layout/admin-layout').then((m) => m.AdminLayout),
     children: [
       { path: '', pathMatch: 'full', redirectTo: 'products' },
+      {
+        path: 'users',
+        canActivate: [roleGuard(ROLES.admin)],
+        loadChildren: () => import('./features/admin-users').then((m) => m.ADMIN_USERS_ROUTES),
+      },
       {
         path: '',
         loadChildren: () => import('./features/admin-catalog').then((m) => m.ADMIN_CATALOG_ROUTES),

@@ -91,7 +91,7 @@ import { AdminCatalogStore } from '../data-access/admin-catalog.store';
                   {{ product.isActive ? 'Publicada' : 'Oculta' }}</span
                 >
               </span>
-              <span class="text-right text-sm tabular-nums">
+              <span class="shrink-0 text-right text-sm whitespace-nowrap tabular-nums">
                 @if (product.minPrice !== null) {
                   <span class="block">desde {{ product.minPrice | currency: 'USD' }}</span>
                 }
