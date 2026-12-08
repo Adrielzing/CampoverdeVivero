@@ -1,0 +1,24 @@
+# .NET
+[Bb]in/
+[Oo]bj/
+[Ll]ogs/
+*.user
+.vs/
+.nuget/
+
+# Node y Angular
+node_modules/
+dist/
+.angular/
+coverage/
+
+# Secretos
+.env
+.env.*
+!.env.example
+appsettings.Local.json
+
+# Sistema e IDEs
+.DS_Store
+Thumbs.db
+.idea/

@@ -1,0 +1,15 @@
+<h1 class="mb-6 font-heading text-3xl font-bold">Catálogo</h1>
+
+@if (store.loading()) {
+  <p class="text-cv-muted">Cargando plantas…</p>
+} @else if (store.failed()) {
+  <p class="text-cv-accent">No pudimos cargar el catálogo.</p>
+} @else if (store.isEmpty()) {
+  <p class="text-cv-muted">Todavía no hay productos.</p>
+} @else {
+  <ul class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    @for (product of store.products(); track product.id) {
+      <li><app-product-card [product]="product" (selected)="onSelected($event)" /></li>
+    }
+  </ul>
+}

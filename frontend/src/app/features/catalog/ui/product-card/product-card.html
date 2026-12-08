@@ -1,0 +1,8 @@
+<article class="flex h-full flex-col gap-3 rounded-xl border border-cv-border bg-cv-surface p-5">
+  <span class="text-xs font-semibold text-cv-accent">{{ product().category }}</span>
+  <h2 class="font-heading text-lg font-semibold">{{ product().name }}</h2>
+  <p class="text-cv-muted">{{ product().price | currency }}</p>
+  <app-button [disabled]="product().stock === 0" (pressed)="selected.emit(product())">
+    {{ product().stock === 0 ? 'Agotado' : 'Ver detalle' }}
+  </app-button>
+</article>
