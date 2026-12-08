@@ -3,6 +3,7 @@
 @import '@fontsource-variable/manrope';
 @import './tokens/palette.css';
 @import './tokens/theme.css';
+@import './motion.css';
 
 @layer base {
   body {

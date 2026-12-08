@@ -57,6 +57,8 @@
     <section class="flex flex-col gap-6">
       @if (open()) {
         <form
+          animate.enter="fx-in"
+          animate.leave="fx-out"
           class="card flex flex-col gap-3"
           (submit)="$event.preventDefault(); save(phone.value, shipping.value)"
         >

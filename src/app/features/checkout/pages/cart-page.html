@@ -36,7 +36,12 @@
   } @else {
     <h1 class="mb-4 text-3xl">Tu carrito</h1>
     @if (notices().length || checkout.changes().length) {
-      <ul class="card mb-4 border-accent bg-accent-soft" role="alert">
+      <ul
+        animate.enter="fx-in"
+        animate.leave="fx-out"
+        class="card mb-4 border-accent bg-accent-soft"
+        role="alert"
+      >
         @for (notice of notices().length ? notices() : checkout.changes(); track notice) {
           <li>{{ notice }}</li>
         }
@@ -134,7 +139,7 @@
           </select>
         </label>
         @if (form.controls.delivery.value === 'Delivery') {
-          <label class="field">
+          <label animate.enter="fx-in" animate.leave="fx-out" class="field">
             Sector
             <input
               class="input"

@@ -37,6 +37,8 @@
       }
       @for (oval of applied(); track oval.id) {
         <span
+          animate.enter="fx-pop-in"
+          animate.leave="fx-pop-out"
           class="oval"
           aria-hidden="true"
           [class.water]="oval.kind === 'pool'"
@@ -56,37 +58,48 @@
       }
     </div>
 
-    @if (stroke() === null) {
-      @for (tip of suggestions(); track tip.id) {
-        <div class="tip" role="group" aria-label="Sugerencia" [style]="anchor(tip)">
-          <p>
-            {{ tip.kind === 'pool' ? 'Hay un hueco encerrado' : '¿Lo quieres redondeado?' }}
-          </p>
-          <button type="button" class="close" aria-label="Cerrar sugerencia" (click)="close(tip)">
-            ×
+    @for (tip of suggestions(); track tip.id) {
+      <div
+        animate.enter="fx-pop-in"
+        animate.leave="fx-pop-out"
+        class="tip"
+        role="group"
+        aria-label="Sugerencia"
+        [style]="anchor(tip)"
+        [style.visibility]="stroke() === null ? null : 'hidden'"
+      >
+        <p>
+          {{ tip.kind === 'pool' ? 'Hay un hueco encerrado' : '¿Lo quieres redondeado?' }}
+        </p>
+        <button type="button" class="close" aria-label="Cerrar sugerencia" (click)="close(tip)">
+          ×
+        </button>
+        @if (tip.kind === 'pool') {
+          <button type="button" class="action" (click)="fill(tip)">
+            Rellenar {{ tip.cells.length }} m²
           </button>
-          @if (tip.kind === 'pool') {
-            <button type="button" class="action" (click)="fill(tip)">
-              Rellenar {{ tip.cells.length }} m²
-            </button>
-            <p class="need">{{ need(tip, 'fill') }}</p>
-            @if (canBeOval(tip)) {
-              <button type="button" class="action" (click)="oval(tip)">Piscina ovalada</button>
-              <p class="need">{{ need(tip, 'oval') }}</p>
-            }
-          } @else {
-            <button type="button" class="action" (click)="oval(tip)">Dar forma ovalada</button>
+          <p class="need">{{ need(tip, 'fill') }}</p>
+          @if (canBeOval(tip)) {
+            <button type="button" class="action" (click)="oval(tip)">Piscina ovalada</button>
             <p class="need">{{ need(tip, 'oval') }}</p>
           }
-        </div>
-      }
+        } @else {
+          <button type="button" class="action" (click)="oval(tip)">Dar forma ovalada</button>
+          <p class="need">{{ need(tip, 'oval') }}</p>
+        }
+      </div>
     }
   </div>
 
   <div class="card mx-auto max-w-md" aria-live="polite">
     <p class="text-2xl font-bold tabular-nums">{{ metres(area().total) }} m²</p>
     @if (selected().size) {
-      <section class="my-3 border-y border-border py-3 text-sm" aria-label="Qué necesitas">
+      <section
+        animate.enter="fx-in"
+        animate.leave="fx-out"
+        class="my-3 border-y border-border py-3 text-sm"
+        aria-label="Qué necesitas"
+      >
         <h3 class="mb-1 text-base font-bold">Qué necesitas</h3>
         <p>
           <strong

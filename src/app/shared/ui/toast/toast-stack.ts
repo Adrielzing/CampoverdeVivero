@@ -15,6 +15,8 @@ export interface ToastItem {
     >
       @for (item of items(); track item.id) {
         <div
+          animate.enter="fx-up-in"
+          animate.leave="fx-up-out"
           class="flex items-start justify-between gap-3 rounded-lg border border-border p-3 text-sm shadow-lg"
           [class]="item.tone === 'error' ? 'bg-accent-soft' : 'bg-bg-elevated'"
           [attr.role]="item.tone === 'error' ? 'alert' : 'status'"

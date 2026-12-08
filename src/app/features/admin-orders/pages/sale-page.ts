@@ -11,7 +11,12 @@ import { AdminOrdersStore } from '../data-access/admin-orders.store';
   template: `
     <h1 class="mb-4 text-3xl">Venta en el local</h1>
     @if (pending() && !store.saving()) {
-      <div class="card mb-4 border-accent bg-accent-soft" role="alert">
+      <div
+        animate.enter="fx-in"
+        animate.leave="fx-out"
+        class="card mb-4 border-accent bg-accent-soft"
+        role="alert"
+      >
         <p class="mb-2">No sabemos si la última venta se registró. Reinténtala: no se duplicará.</p>
         <button type="button" class="chip" (click)="discard()">Descartar</button>
       </div>
@@ -48,7 +53,7 @@ import { AdminOrdersStore } from '../data-access/admin-orders.store';
           }
         </div>
         @if (store.picked(); as product) {
-          <div class="card">
+          <div animate.enter="fx-in" animate.leave="fx-out" class="card">
             <h2 class="mb-2 text-xl">{{ product.name }}</h2>
             <ul class="flex flex-col gap-2">
               @for (variant of product.variants; track variant.id) {

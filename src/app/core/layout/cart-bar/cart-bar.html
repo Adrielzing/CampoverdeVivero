@@ -1,8 +1,18 @@
 @if (visible()) {
-  <section class="border-t border-border-strong bg-bg-elevated shadow-lg" aria-label="Tu pedido">
+  <section
+    animate.enter="fx-up-in"
+    animate.leave="fx-up-out"
+    class="border-t border-border-strong bg-bg-elevated shadow-lg"
+    aria-label="Tu pedido"
+  >
     <div class="mx-auto max-w-page px-6 py-3">
       @if (open()) {
-        <ul id="detalle-pedido" class="mb-3 max-h-[40vh] divide-y divide-border overflow-y-auto">
+        <ul
+          animate.enter="fx-in"
+          animate.leave="fx-out"
+          id="detalle-pedido"
+          class="mb-3 max-h-[40vh] divide-y divide-border overflow-y-auto"
+        >
           @for (line of cart.lines(); track line.variantId) {
             <li class="flex items-center gap-3 py-2 text-sm">
               <span class="min-w-0 grow break-words">

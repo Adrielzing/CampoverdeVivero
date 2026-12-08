@@ -64,7 +64,7 @@ import {
 
     <app-button variant="outline" (pressed)="historyRequested.emit()">Ver historial</app-button>
     @if (history(); as movements) {
-      <ul class="mt-3 flex flex-col gap-1 text-sm">
+      <ul animate.enter="fx-in" animate.leave="fx-out" class="mt-3 flex flex-col gap-1 text-sm">
         @for (movement of movements; track movement.id) {
           <li class="tabular-nums">
             {{ movement.createdAt | date: 'dd/MM/yy HH:mm' }} · {{ labels[movement.reason] }}

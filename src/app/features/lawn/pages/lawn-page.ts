@@ -22,7 +22,7 @@ import { LawnTile } from '../ui/lawn-tile';
       </button>
       <div id="muestra-cesped" class="mt-6 overflow-hidden">
         @if (open()) {
-          <app-lawn-tile />
+          <app-lawn-tile animate.leave="fx-pop-out" />
         }
       </div>
       <app-lawn-planner class="mt-10" />

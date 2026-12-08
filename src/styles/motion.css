@@ -1,0 +1,53 @@
+/*
+ * Todo lo que se despliega o aparece lleva animación, al entrar y al salir:
+ *   <div animate.enter="fx-in" animate.leave="fx-out">
+ * fx = paneles y listas · fx-pop = avisos y figuras · fx-up = lo que sale desde abajo.
+ * Se usan translate/scale (no transform) para no pisar la posición del elemento.
+ */
+.fx-in {
+  animation: fx-unfold 0.28s ease-out;
+}
+.fx-out {
+  animation: fx-unfold 0.2s ease-in reverse forwards;
+}
+.fx-pop-in {
+  animation: fx-pop 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+}
+.fx-pop-out {
+  animation: fx-pop 0.18s ease-in reverse forwards;
+}
+.fx-up-in {
+  animation: fx-up 0.28s ease-out;
+}
+.fx-up-out {
+  animation: fx-up 0.2s ease-in reverse forwards;
+}
+
+@keyframes fx-unfold {
+  from {
+    opacity: 0;
+    translate: 0 -0.75rem;
+    clip-path: inset(0 0 100% 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes fx-pop {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+@keyframes fx-up {
+  from {
+    opacity: 0;
+    translate: 0 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [class*='fx-'] {
+    animation: none;
+  }
+}

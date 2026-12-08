@@ -14,7 +14,12 @@ import { AdminUsersApi, StaffUser, TemporaryCredential } from '../data-access/ad
     <h1 class="mb-6 text-3xl">Usuarios</h1>
 
     @if (credential(); as result) {
-      <div class="card mb-6 border-primary" role="status">
+      <div
+        animate.enter="fx-in"
+        animate.leave="fx-out"
+        class="card mb-6 border-primary"
+        role="status"
+      >
         <p class="font-semibold">Contraseña temporal de {{ result.user.email }}</p>
         <p class="my-2 font-mono text-xl break-all" translate="no">
           {{ result.temporaryPassword }}
