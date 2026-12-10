@@ -1,60 +1,135 @@
 @if (visible()) {
-  <section
-    animate.enter="fx-up-in"
-    animate.leave="fx-up-out"
-    class="border-t border-border-strong bg-bg-elevated shadow-lg"
-    aria-label="Tu pedido"
-  >
-    <div class="mx-auto max-w-page px-6 py-3">
-      @if (open()) {
-        <ul
-          animate.enter="fx-in"
-          animate.leave="fx-out"
-          id="detalle-pedido"
-          class="mb-3 max-h-[40vh] divide-y divide-border overflow-y-auto"
+  @if (open()) {
+    <aside
+      animate.enter="fx-side-in"
+      animate.leave="fx-side-out"
+      id="detalle-pedido"
+      class="fixed inset-y-0 right-0 z-30 flex w-80 max-w-[90vw] flex-col border-l border-border-strong bg-bg-elevated shadow-lg lg:sticky lg:top-0 lg:h-screen lg:shrink-0 lg:self-start lg:shadow-none"
+      aria-label="Tu pedido"
+    >
+      <div class="flex items-center justify-between gap-3 border-b border-border px-4 py-2">
+        <h2 class="text-xl">Tu pedido</h2>
+        <button
+          type="button"
+          class="min-h-11 text-sm font-semibold text-primary underline"
+          aria-label="Ocultar tu pedido"
+          aria-controls="detalle-pedido"
+          aria-expanded="true"
+          (click)="open.set(false)"
         >
-          @for (line of cart.lines(); track line.variantId) {
-            <li class="flex items-center gap-3 py-2 text-sm">
-              <span class="min-w-0 grow break-words">
-                <strong>{{ line.productName }}</strong> · {{ line.variantLabel }}
-              </span>
-              <span class="shrink-0 tabular-nums">
-                {{ line.quantity }} × {{ line.price | currency }}
-              </span>
-              <button
-                type="button"
-                class="shrink-0 py-2 font-semibold text-primary underline"
-                [attr.aria-label]="'Quitar ' + line.productName"
-                (click)="cart.remove(line.variantId)"
-              >
-                Quitar
-              </button>
-            </li>
-          }
-        </ul>
-      }
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <p class="font-bold tabular-nums" aria-live="polite">
-          {{ cart.count() }} {{ cart.count() === 1 ? 'producto' : 'productos' }} ·
-          {{ cart.subtotal() | currency }}
-        </p>
-        <div class="flex items-center gap-4 text-sm font-semibold">
-          <button
-            type="button"
-            class="py-2 text-primary underline"
-            aria-controls="detalle-pedido"
-            [attr.aria-expanded]="open()"
-            (click)="open.set(!open())"
-          >
-            {{ open() ? 'Ocultar detalle' : 'Ver detalle' }}
-          </button>
-          <a
-            routerLink="/cart"
-            class="rounded-pill bg-primary px-6 py-2.5 text-text-inverse hover:bg-primary-hover"
-            >Pedir</a
-          >
-        </div>
+          Ocultar
+        </button>
       </div>
-    </div>
-  </section>
+      <div class="border-b border-border p-4">
+        <p class="mb-3 flex justify-between gap-3 font-bold tabular-nums" aria-live="polite">
+          <span>{{ cart.count() }} {{ cart.count() === 1 ? 'producto' : 'productos' }}</span>
+          <app-amount [value]="cart.subtotal()" />
+        </p>
+        <a
+          routerLink="/cart"
+          class="block rounded-pill bg-primary px-6 py-3 text-center font-bold text-text-inverse hover:bg-primary-hover"
+          >Pedir</a
+        >
+      </div>
+      <ul class="grow divide-y divide-border overflow-y-auto px-4">
+        @for (line of cart.lines(); track line.variantId) {
+          <li animate.enter="fx-in" animate.leave="fx-out" class="flex gap-3 py-3 text-sm">
+            <div class="size-16 shrink-0 overflow-hidden rounded-base">
+              @if (line.imageUrl) {
+                <img
+                  class="size-full object-cover"
+                  width="64"
+                  height="64"
+                  alt=""
+                  [src]="line.imageUrl"
+                />
+              } @else {
+                <app-plant-placeholder />
+              }
+            </div>
+            <div class="min-w-0 grow">
+              <a class="block font-bold break-words" [routerLink]="['/catalog', line.productSlug]">
+                {{ line.productName }}
+              </a>
+              <span class="block text-xs font-bold text-accent-hover">{{ line.variantLabel }}</span>
+              <div class="qty mt-1">
+                <button
+                  type="button"
+                  [attr.aria-label]="'Menos ' + line.productName"
+                  [disabled]="line.quantity <= 1"
+                  (click)="cart.setQuantity(line.variantId, line.quantity - 1)"
+                >
+                  −
+                </button>
+                <output>{{ line.quantity }}</output>
+                <button
+                  type="button"
+                  [attr.aria-label]="'Más ' + line.productName"
+                  [disabled]="line.quantity >= line.stock"
+                  (click)="cart.setQuantity(line.variantId, line.quantity + 1)"
+                >
+                  +
+                </button>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <strong><app-amount [value]="line.price * line.quantity" /></strong>
+                <button
+                  type="button"
+                  class="btn-trash"
+                  [attr.aria-label]="'Quitar ' + line.productName"
+                  (click)="cart.remove(line.variantId)"
+                  title="Quitar"
+                >
+                  <app-trash-icon />
+                </button>
+              </div>
+            </div>
+          </li>
+        }
+      </ul>
+    </aside>
+  } @else {
+    <button
+      type="button"
+      animate.enter="fx-side-in"
+      animate.leave="fx-side-out"
+      class="fixed right-2 bottom-28 z-30 h-28 w-48 text-sm font-bold text-text-inverse tabular-nums"
+      aria-label="Ver tu pedido"
+      aria-expanded="false"
+      (click)="open.set(true)"
+    >
+      <span class="leaf block size-full">
+        <svg
+          viewBox="0 0 200 112"
+          class="size-full overflow-visible drop-shadow-lg"
+          aria-hidden="true"
+        >
+          <path
+            class="fill-none stroke-primary-strong"
+            stroke-width="5"
+            stroke-linecap="round"
+            d="M168 56c12 0 21-6 27-18"
+          />
+          <path
+            class="fill-primary"
+            d="M2 62C30 46 48 6 102 6c40 0 66 22 72 50-10 30-40 52-80 50C48 104 30 74 2 62Z"
+          />
+          <!-- Mitad de arriba un poco más clara, para dar volumen. -->
+          <path
+            class="fill-text-inverse/10"
+            d="M2 62C30 46 48 6 102 6c40 0 66 22 72 50C122 50 54 68 2 62Z"
+          />
+          <g class="fill-none stroke-text-inverse/25" stroke-width="1.5" stroke-linecap="round">
+            <path d="M8 62c46 6 114-12 166-6" />
+            <path d="M138 53c-6-13-16-23-30-30M104 55c-7-12-17-21-30-26M70 60c-6-8-13-13-22-17" />
+            <path d="M138 54c-8 14-20 25-36 33M104 57c-8 12-19 21-32 26M70 61c-6 7-13 12-21 14" />
+          </g>
+        </svg>
+      </span>
+      <span class="absolute inset-0 flex flex-col items-center justify-center leading-tight">
+        <span class="text-xs font-semibold opacity-90">Tu pedido ({{ cart.count() }})</span>
+        <span class="text-lg"><app-amount [value]="cart.subtotal()" /></span>
+      </span>
+    </button>
+  }
 }

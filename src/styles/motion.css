@@ -1,7 +1,8 @@
 /*
  * Todo lo que se despliega o aparece lleva animación, al entrar y al salir:
  *   <div animate.enter="fx-in" animate.leave="fx-out">
- * fx = paneles y listas · fx-pop = avisos y figuras · fx-up = lo que sale desde abajo.
+ * fx = paneles y listas · fx-pop = avisos y figuras · fx-up = lo que sale desde abajo
+ * · fx-side = lo que sale desde la derecha.
  * Se usan translate/scale (no transform) para no pisar la posición del elemento.
  */
 .fx-in {
@@ -21,6 +22,38 @@
 }
 .fx-up-out {
   animation: fx-up 0.2s ease-in reverse forwards;
+}
+.fx-side-in {
+  animation: fx-side 0.28s ease-out;
+}
+.fx-side-out {
+  animation: fx-side 0.2s ease-in reverse forwards;
+}
+
+/* La hoja del pedido cuelga inclinada y se mece al pasar el mouse. */
+.leaf {
+  rotate: -28deg;
+}
+button:hover > .leaf,
+button:focus-visible > .leaf {
+  animation: leaf-sway 1.4s ease-in-out;
+}
+
+@keyframes leaf-sway {
+  25% {
+    rotate: -37deg;
+  }
+  55% {
+    rotate: -22deg;
+  }
+  80% {
+    rotate: -31deg;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  button > .leaf {
+    animation: none;
+  }
 }
 
 @keyframes fx-unfold {
@@ -43,6 +76,13 @@
   from {
     opacity: 0;
     translate: 0 100%;
+  }
+}
+
+@keyframes fx-side {
+  from {
+    opacity: 0;
+    translate: 100% 0;
   }
 }
 

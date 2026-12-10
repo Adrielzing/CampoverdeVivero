@@ -9,11 +9,12 @@ import {
   viewChild,
 } from '@angular/core';
 import { Button } from '@shared/ui/button';
+import { TrashIcon } from '@shared/ui/trash-icon';
 import { FormError, MAX_IMAGES, ProductImage } from '../data-access/admin-catalog.models';
 
 @Component({
   selector: 'app-image-manager',
-  imports: [Button],
+  imports: [Button, TrashIcon],
   template: `
     <ul class="flex flex-wrap gap-4">
       @for (image of images(); track image.id; let first = $first) {
@@ -33,9 +34,16 @@ import { FormError, MAX_IMAGES, ProductImage } from '../data-access/admin-catalo
               >Hacer principal</app-button
             >
           }
-          <app-button variant="outline" [disabled]="saving()" (pressed)="confirmRemove(image)"
-            >Quitar</app-button
+          <button
+            type="button"
+            class="btn-trash"
+            title="Quitar"
+            aria-label="Quitar foto"
+            [disabled]="saving()"
+            (click)="confirmRemove(image)"
           >
+            <app-trash-icon />
+          </button>
         </li>
       } @empty {
         <li class="text-text-muted">Esta planta todavía no tiene fotos.</li>

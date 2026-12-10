@@ -134,6 +134,36 @@ describe('CheckoutStore', () => {
     expect(store.result()).toBeNull();
   });
 
+  it('sends the map location and puts a Google Maps link in the message', () => {
+    const { store, cart, backend } = setup();
+    addMonstera(cart);
+    TestBed.inject(StoreInfoService).info.set({
+      whatsAppNumber: '593990000000',
+      address: '',
+      openingHours: '',
+    });
+
+    store.send({ ...data, location: { lat: -2.145678, lng: -79.891234 } });
+    const request = backend.expectOne(ORDERS);
+    expect(request.request.body).toMatchObject({ latitude: -2.145678, longitude: -79.891234 });
+    request.flush(placed);
+
+    const text = new URL(store.result()!.whatsAppUrl!).searchParams.get('text')!;
+    expect(text).toContain('Ubicación: https://www.google.com/maps?q=-2.145678,-79.891234');
+  });
+
+  it('does not send a location when picking up at the nursery', () => {
+    const { store, cart, backend } = setup();
+    addMonstera(cart);
+
+    store.send({ ...data, delivery: 'Pickup', location: { lat: -2.1, lng: -79.9 } });
+
+    expect(backend.expectOne(ORDERS).request.body).toMatchObject({
+      latitude: null,
+      longitude: null,
+    });
+  });
+
   it('works without a WhatsApp number configured', () => {
     const { store, cart, backend } = setup();
     addMonstera(cart);

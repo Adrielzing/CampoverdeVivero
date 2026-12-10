@@ -118,14 +118,16 @@
         }
       </ul>
       @for (oval of applied(); track oval.id) {
-        <p class="text-sm">
+        <p class="flex items-center justify-center gap-1 text-sm">
           {{ describe(oval) }}
           <button
             type="button"
-            class="py-1 font-semibold text-primary underline"
+            class="btn-trash"
+            title="Quitar óvalo"
+            aria-label="Quitar óvalo"
             (click)="removeOval(oval)"
           >
-            Quitar óvalo
+            <app-trash-icon />
           </button>
         </p>
       }

@@ -17,6 +17,8 @@ export interface OrderDetail extends OrderSummary {
   phone: string | null;
   delivery: DeliveryMethod;
   sector: string | null;
+  latitude: number | null;
+  longitude: number | null;
   subtotal: number;
   shippingCost: number | null;
   trackingKey: string;

@@ -2,12 +2,13 @@ import { CurrencyPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Button } from '@shared/ui/button';
+import { TrashIcon } from '@shared/ui/trash-icon';
 import { SaleLine, SaleVariant } from '../data-access/admin-orders.models';
 import { AdminOrdersStore } from '../data-access/admin-orders.store';
 
 @Component({
   selector: 'app-sale-page',
-  imports: [CurrencyPipe, Button],
+  imports: [CurrencyPipe, Button, TrashIcon],
   template: `
     <h1 class="mb-4 text-3xl">Venta en el local</h1>
     @if (pending() && !store.saving()) {
@@ -86,10 +87,12 @@ import { AdminOrdersStore } from '../data-access/admin-orders.store';
               @if (!pending()) {
                 <button
                   type="button"
-                  class="min-h-11 font-semibold text-error"
+                  class="btn-trash"
+                  title="Quitar"
+                  [attr.aria-label]="'Quitar ' + line.productName"
                   (click)="remove(line.id)"
                 >
-                  Quitar
+                  <app-trash-icon />
                 </button>
               }
             </li>

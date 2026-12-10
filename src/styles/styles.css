@@ -1,4 +1,5 @@
 @import 'tailwindcss';
+@import 'leaflet/dist/leaflet.css';
 @import '@fontsource-variable/fraunces';
 @import '@fontsource-variable/manrope';
 @import './tokens/palette.css';
@@ -63,6 +64,10 @@
 
   .chip-on {
     @apply border-primary-strong bg-primary-strong text-text-inverse;
+  }
+
+  .btn-trash {
+    @apply flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-pill text-error transition-colors enabled:hover:bg-accent-soft disabled:opacity-50;
   }
 
   .qty {

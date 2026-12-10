@@ -15,6 +15,12 @@ export interface OrderData {
   customerName: string;
   delivery: DeliveryMethod;
   sector: string;
+  location?: GeoPoint | null;
+}
+
+export interface GeoPoint {
+  lat: number;
+  lng: number;
 }
 
 export interface OrderResult {
@@ -73,6 +79,8 @@ export class CheckoutStore {
       customerName: data.customerName.trim(),
       delivery: data.delivery,
       sector: data.delivery === 'Delivery' ? data.sector.trim() : null,
+      latitude: deliveryPoint(data)?.lat ?? null,
+      longitude: deliveryPoint(data)?.lng ?? null,
     };
     const context = withIdempotencyKey(
       this.keyFor(JSON.stringify(body)),
@@ -168,7 +176,12 @@ export class CheckoutStore {
   }
 }
 
+function deliveryPoint(data: OrderData): GeoPoint | null {
+  return data.delivery === 'Delivery' ? (data.location ?? null) : null;
+}
+
 function message(order: PlacedOrder, data: OrderData): string {
+  const point = deliveryPoint(data);
   const delivery =
     data.delivery === 'Delivery'
       ? `${DELIVERY_LABELS.Delivery} (${data.sector.trim()})`
@@ -181,6 +194,7 @@ function message(order: PlacedOrder, data: OrderData): string {
     ),
     `Subtotal: $${order.subtotal.toFixed(2)}`,
     `Entrega: ${delivery}`,
+    ...(point ? [`Ubicación: https://www.google.com/maps?q=${point.lat},${point.lng}`] : []),
     `Nombre: ${data.customerName.trim()}`,
     `Seguimiento: ${new URL(`/pedido/${order.trackingKey}`, document.baseURI).href}`,
   ].join('\n');

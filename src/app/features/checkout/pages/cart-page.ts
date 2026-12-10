@@ -1,4 +1,3 @@
-import { CurrencyPipe } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
@@ -6,13 +5,24 @@ import { RouterLink } from '@angular/router';
 import { CartStore } from '@core/cart/cart.store';
 import { StoreInfoService } from '@core/store/store-info.service';
 import { Button } from '@shared/ui/button';
+import { Amount } from '@shared/ui/amount';
 import { PlantPlaceholder } from '@shared/ui/plant-placeholder';
+import { TrashIcon } from '@shared/ui/trash-icon';
 import { DeliveryMethod } from '@shared/utils/order-labels';
-import { CheckoutStore } from '../data-access/checkout.store';
+import { CheckoutStore, GeoPoint } from '../data-access/checkout.store';
+import { LocationPicker } from '../ui/location-picker';
 
 @Component({
   selector: 'app-cart-page',
-  imports: [ReactiveFormsModule, RouterLink, CurrencyPipe, Button, PlantPlaceholder],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    Button,
+    PlantPlaceholder,
+    TrashIcon,
+    Amount,
+    LocationPicker,
+  ],
   templateUrl: './cart-page.html',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -29,6 +39,7 @@ export class CartPage {
   protected readonly invalid = signal<{ field: 'customerName' | 'sector'; message: string } | null>(
     null,
   );
+  protected readonly location = signal<GeoPoint | null>(null);
   /** Cambios detectados al abrir el carrito. */
   protected readonly notices = signal<string[]>([]);
 
@@ -52,7 +63,7 @@ export class CartPage {
       return;
     }
     this.notices.set([]);
-    this.checkout.send(data);
+    this.checkout.send({ ...data, location: this.location() });
   }
 
   protected openedWhatsApp(): void {

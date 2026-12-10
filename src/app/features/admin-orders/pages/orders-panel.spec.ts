@@ -52,7 +52,9 @@ function configure(): HttpTestingController {
 }
 
 const button = (page: HTMLElement, label: string) =>
-  [...page.querySelectorAll('button')].find((b) => b.textContent!.trim() === label);
+  [...page.querySelectorAll('button')].find(
+    (b) => (b.getAttribute('aria-label') ?? b.textContent!.trim()) === label,
+  );
 
 describe('order panel', () => {
   beforeEach(() => localStorage.clear());
@@ -162,7 +164,7 @@ describe('order panel', () => {
     const reloaded = await openSale();
 
     expect(reloaded.page.textContent).toContain('1 × Potus (Chica)');
-    expect(button(reloaded.page, 'Quitar')).toBeUndefined();
+    expect(button(reloaded.page, 'Quitar Potus')).toBeUndefined();
     expect(reloaded.page.querySelector<HTMLInputElement>('input[name="customer"]')!.readOnly).toBe(
       true,
     );
@@ -175,7 +177,7 @@ describe('order panel', () => {
     retry.flush({ message: 'No hay stock.' }, { status: 409, statusText: 'x' });
     await reloaded.fixture.whenStable();
     // El servidor ya respondió: la venta se puede volver a editar.
-    expect(button(reloaded.page, 'Quitar')).toBeDefined();
+    expect(button(reloaded.page, 'Quitar Potus')).toBeDefined();
   });
 
   it('copies the tracking link', async () => {

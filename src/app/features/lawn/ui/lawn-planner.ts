@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { StoreInfoService } from '@core/store/store-info.service';
+import { TrashIcon } from '@shared/ui/trash-icon';
 import { quoteMessage } from './lawn-plan';
 import {
   Shape,
@@ -18,6 +19,7 @@ const OVALS_KEY = 'cv_lawn_ovals';
 /** El cliente dibuja su espacio metro a metro y pide la cotización. */
 @Component({
   selector: 'app-lawn-planner',
+  imports: [TrashIcon],
   templateUrl: './lawn-planner.html',
   styleUrl: './lawn-planner.css',
   changeDetection: ChangeDetectionStrategy.OnPush,

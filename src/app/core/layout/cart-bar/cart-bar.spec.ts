@@ -56,14 +56,25 @@ describe('CartBar', () => {
   it('shows what is being ordered and lets the customer remove it', async () => {
     add();
     await fixture.whenStable();
-    expect(text()).toContain('2 productos');
+    expect(text()).toContain('Tu pedido (2)');
     expect(text()).toContain('$5.00');
     expect(text()).not.toContain('Albahaca');
 
-    button('Ver detalle').click();
+    button('Ver tu pedido').click();
     await fixture.whenStable();
     expect(text()).toContain('Albahaca');
+    expect(text()).toContain('2 productos');
     expect(text()).toContain('Pequeña');
+
+    button('Más Albahaca').click();
+    await fixture.whenStable();
+    expect(text()).toContain('$7.50');
+
+    button('Ocultar tu pedido').click();
+    await fixture.whenStable();
+    expect(button('Ver tu pedido')).toBeTruthy();
+    button('Ver tu pedido').click();
+    await fixture.whenStable();
 
     button('Quitar Albahaca').click();
     await fixture.whenStable();

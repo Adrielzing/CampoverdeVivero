@@ -40,10 +40,12 @@
     </nav>
   </div>
 </header>
-<main id="contenido" class="grow">
-  <router-outlet />
-</main>
-<app-cart-bar />
+<div class="flex grow">
+  <main id="contenido" class="min-w-0 grow">
+    <router-outlet />
+  </main>
+  <app-cart-bar />
+</div>
 <footer class="border-t border-border bg-bg-elevated text-sm text-text-muted print:hidden">
   <div class="mx-auto flex max-w-page flex-wrap justify-between gap-2 px-6 py-6">
     <strong class="text-text">Vivero Campoverde</strong>

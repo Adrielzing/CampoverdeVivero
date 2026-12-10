@@ -34,7 +34,10 @@
     <p class="mb-3 text-text-muted">Todavía no tiene plantas.</p>
     <a class="font-semibold text-primary underline" routerLink="/catalog">Ver plantas</a>
   } @else {
-    <h1 class="mb-4 text-3xl">Tu carrito</h1>
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <h1 class="text-3xl">Tu carrito</h1>
+      <a class="chip border-primary text-primary" routerLink="/catalog">← Seguir pidiendo</a>
+    </div>
     @if (notices().length || checkout.changes().length) {
       <ul
         animate.enter="fx-in"
@@ -94,13 +97,15 @@
               </div>
             </div>
             <div class="flex shrink-0 flex-col items-end justify-between">
-              <strong class="tabular-nums">{{ line.price * line.quantity | currency }}</strong>
+              <strong><app-amount [value]="line.price * line.quantity" /></strong>
               <button
                 type="button"
-                class="min-h-11 font-semibold text-error"
+                class="btn-trash"
+                [attr.aria-label]="'Quitar ' + line.productName"
+                title="Quitar"
                 (click)="cart.remove(line.variantId)"
               >
-                Quitar
+                <app-trash-icon />
               </button>
             </div>
           </li>
@@ -110,8 +115,7 @@
       <form class="card flex flex-col gap-3" [formGroup]="form" (ngSubmit)="send()">
         <h2 class="text-xl">Resumen</h2>
         <p class="flex justify-between">
-          <span>Subtotal</span
-          ><strong class="tabular-nums">{{ cart.subtotal() | currency }}</strong>
+          <span>Subtotal</span><strong><app-amount [value]="cart.subtotal()" /></strong>
         </p>
         <p class="flex justify-between gap-3 text-text-muted">
           <span>Envío</span><span class="text-right">Se confirma por WhatsApp</span>
@@ -154,6 +158,11 @@
               <span class="field-error" role="alert">{{ invalid()!.message }}</span>
             }
           </label>
+          <app-location-picker
+            animate.enter="fx-in"
+            animate.leave="fx-out"
+            [(location)]="location"
+          />
         }
         <p class="field-error" role="alert">{{ checkout.error() }}</p>
         <app-button class="[&>button]:w-full" type="submit" [disabled]="checkout.sending()">

@@ -11,7 +11,9 @@ describe('LawnPlanner', () => {
   const tile = (row: number, column: number) =>
     root().querySelector<HTMLButtonElement>(`[aria-label="Fila ${row}, columna ${column}"]`)!;
   const button = (label: string) =>
-    [...root().querySelectorAll('button')].find((b) => b.textContent?.trim() === label)!;
+    [...root().querySelectorAll('button')].find(
+      (b) => (b.getAttribute('aria-label') ?? b.textContent?.trim()) === label,
+    )!;
   const link = () => root().querySelector<HTMLAnchorElement>('a[href^="https://wa.me/"]');
 
   async function create(): Promise<void> {
@@ -122,7 +124,7 @@ describe('LawnPlanner', () => {
     tile(1, 1).click();
     await fixture.whenStable();
     expect(text()).toContain('7 m²');
-    expect(text()).not.toContain('Quitar óvalo');
+    expect(button('Quitar óvalo')).toBeUndefined();
   });
 
   it('lets a suggestion be closed', async () => {
